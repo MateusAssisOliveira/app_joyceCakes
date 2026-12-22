@@ -19,35 +19,12 @@ function LoginPageContent() {
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [email, setEmail] = useState(process.env.NEXT_PUBLIC_DEFAULT_LOGIN_EMAIL || "");
   const [password, setPassword] = useState("");
-  const [connectionStatus, setConnectionStatus] = useState<"checking" | "ok" | "error">("checking");
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const supabaseHost = supabaseUrl ? new URL(supabaseUrl).host : "nao configurado";
 
   useEffect(() => {
     if (!isUserLoading && user) {
       router.replace("/admin/dashboard");
     }
   }, [user, isUserLoading, router]);
-
-  useEffect(() => {
-    let active = true;
-
-    client.auth
-      .getSession()
-      .then(({ error }) => {
-        if (!active) return;
-        setConnectionStatus(error ? "error" : "ok");
-      })
-      .catch(() => {
-        if (!active) return;
-        setConnectionStatus("error");
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [client]);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -260,17 +237,6 @@ function LoginPageContent() {
           {info && <p className="text-sm font-medium text-muted-foreground">{info}</p>}
           {error && <p className="text-sm font-medium text-destructive">{error}</p>}
           {errorDetails && <p className="text-xs text-muted-foreground">Detalhe tecnico: {errorDetails}</p>}
-          <div className="rounded-md border bg-muted/50 p-3 text-xs text-muted-foreground">
-            <p>Projeto Supabase: {supabaseHost}</p>
-            <p>
-              Conexao auth:{" "}
-              {connectionStatus === "checking"
-                ? "verificando"
-                : connectionStatus === "ok"
-                  ? "ok"
-                  : "falhou"}
-            </p>
-          </div>
         </CardContent>
         <CardFooter>
           <Button

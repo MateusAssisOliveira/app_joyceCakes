@@ -1,5 +1,9 @@
 create extension if not exists pgcrypto;
 
+-- ============================================
+-- Tables
+-- ============================================
+
 create table if not exists public.tenants (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -81,34 +85,6 @@ create table if not exists public.supply_price_history (
   supplier text
 );
 
-create table if not exists public.inventory_movements (
-  id uuid primary key default gen_random_uuid(),
-  "tenantId" uuid not null references public.tenants(id) on delete cascade,
-  item_type text not null default 'supply' check (item_type = 'supply'),
-  "supplyId" uuid references public.supplies(id) on delete set null,
-  "productId" uuid references public.products(id) on delete set null,
-  movement_type text not null check (
-    movement_type in (
-      'PURCHASE',
-      'ADJUSTMENT',
-      'SALE_CONSUME',
-      'PRODUCTION_CONSUME',
-      'PRODUCTION_OUTPUT'
-    )
-  ),
-  quantity_delta numeric(14, 4) not null,
-  unit text not null,
-  unit_cost numeric(14, 6),
-  note text,
-  "orderId" uuid references public.orders(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists idx_inventory_movements_tenant_created
-  on public.inventory_movements ("tenantId", created_at desc);
-create index if not exists idx_inventory_movements_supply
-  on public.inventory_movements ("tenantId", "supplyId", created_at desc);
-
 create table if not exists public.technical_sheets (
   id uuid primary key default gen_random_uuid(),
   "tenantId" uuid not null references public.tenants(id) on delete cascade,
@@ -161,6 +137,29 @@ create table if not exists public.orders (
   "updatedAt" timestamptz not null default now()
 );
 
+create table if not exists public.inventory_movements (
+  id uuid primary key default gen_random_uuid(),
+  "tenantId" uuid not null references public.tenants(id) on delete cascade,
+  item_type text not null default 'supply' check (item_type = 'supply'),
+  "supplyId" uuid references public.supplies(id) on delete set null,
+  "productId" uuid references public.products(id) on delete set null,
+  movement_type text not null check (
+    movement_type in (
+      'PURCHASE',
+      'ADJUSTMENT',
+      'SALE_CONSUME',
+      'PRODUCTION_CONSUME',
+      'PRODUCTION_OUTPUT'
+    )
+  ),
+  quantity_delta numeric(14, 4) not null,
+  unit text not null,
+  unit_cost numeric(14, 6),
+  note text,
+  "orderId" uuid references public.orders(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.financial_movements (
   id uuid primary key default gen_random_uuid(),
   "tenantId" uuid not null references public.tenants(id) on delete cascade,
@@ -176,6 +175,10 @@ create table if not exists public.financial_movements (
   "updatedAt" timestamptz not null default now()
 );
 
+-- ============================================
+-- Indexes
+-- ============================================
+
 create index if not exists idx_products_tenant on public.products ("tenantId", "updatedAt" desc);
 create index if not exists idx_supplies_tenant on public.supplies ("tenantId", "updatedAt" desc);
 create index if not exists idx_orders_tenant on public.orders ("tenantId", "createdAt" desc);
@@ -183,10 +186,39 @@ create index if not exists idx_sheets_tenant on public.technical_sheets ("tenant
 create index if not exists idx_cash_registers_tenant on public.cash_registers ("tenantId", "openingDate" desc);
 create index if not exists idx_movements_register on public.financial_movements ("cashRegisterId", "movementDate" desc);
 create index if not exists idx_supply_history_supply on public.supply_price_history ("supplyId", date desc);
+create index if not exists idx_inventory_movements_tenant_created on public.inventory_movements ("tenantId", created_at desc);
+create index if not exists idx_inventory_movements_supply on public.inventory_movements ("tenantId", "supplyId", created_at desc);
+
+create index if not exists idx_tenant_members_user_id on public.tenant_members ("userId");
+create index if not exists idx_tenants_owner_user_id on public.tenants (owner_user_id);
+create index if not exists idx_profiles_active_tenant_id on public.profiles (active_tenant_id);
+create index if not exists idx_cash_registers_user_id on public.cash_registers ("userId");
+create index if not exists idx_orders_cash_register_id on public.orders ("cashRegisterId");
+create index if not exists idx_orders_user_id on public.orders ("userId");
+create index if not exists idx_financial_movements_tenant_id on public.financial_movements ("tenantId");
+create index if not exists idx_financial_movements_order_id on public.financial_movements ("orderId");
+create index if not exists idx_inventory_movements_product_id on public.inventory_movements ("productId");
+create index if not exists idx_inventory_movements_order_id on public.inventory_movements ("orderId");
+create index if not exists idx_supply_price_history_tenant_id on public.supply_price_history ("tenantId");
+
+-- ============================================
+-- Data API Grants
+-- ============================================
+
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to authenticated, service_role;
+
+-- ============================================
+-- Triggers
+-- ============================================
 
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new."updatedAt" = now();
@@ -218,6 +250,56 @@ drop trigger if exists trg_financial_movements_updated_at on public.financial_mo
 create trigger trg_financial_movements_updated_at before update on public.financial_movements
 for each row execute function public.set_updated_at();
 
+-- ============================================
+-- Private RLS Helper Functions
+-- ============================================
+
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated, service_role;
+
+create or replace function private.is_tenant_member(target_tenant uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.tenant_members tm
+    where tm."tenantId" = target_tenant
+      and tm."userId" = (select auth.uid())
+      and tm.status = 'active'
+  );
+$$;
+
+create or replace function private.is_tenant_admin(target_tenant uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.tenant_members tm
+    where tm."tenantId" = target_tenant
+      and tm."userId" = (select auth.uid())
+      and tm.status = 'active'
+      and tm.role in ('owner', 'admin')
+  );
+$$;
+
+revoke all on function private.is_tenant_member(uuid) from public;
+revoke all on function private.is_tenant_admin(uuid) from public;
+grant execute on function private.is_tenant_member(uuid) to authenticated, service_role;
+grant execute on function private.is_tenant_admin(uuid) to authenticated, service_role;
+
+-- ============================================
+-- Public RPC Functions
+-- ============================================
+
 create or replace function public.ensure_profile_and_tenant()
 returns table (tenant_id uuid)
 language plpgsql
@@ -225,13 +307,19 @@ security definer
 set search_path = public
 as $$
 declare
+  v_user_id uuid;
   existing_tenant uuid;
   created_tenant uuid;
   display_name text;
 begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'not authenticated';
+  end if;
+
   select p.active_tenant_id into existing_tenant
   from public.profiles p
-  where p.user_id = auth.uid();
+  where p.user_id = v_user_id;
 
   if existing_tenant is not null then
     tenant_id := existing_tenant;
@@ -243,17 +331,17 @@ begin
   display_name := split_part(display_name, '@', 1);
 
   insert into public.tenants (name, owner_user_id)
-  values (display_name, auth.uid())
+  values (display_name, v_user_id)
   returning id into created_tenant;
 
   insert into public.profiles (user_id, email, name, active_tenant_id)
-  values (auth.uid(), auth.jwt() ->> 'email', display_name, created_tenant)
+  values (v_user_id, auth.jwt() ->> 'email', display_name, created_tenant)
   on conflict (user_id) do update
   set active_tenant_id = excluded.active_tenant_id,
       updated_at = now();
 
   insert into public.tenant_members ("tenantId", "userId", role, status)
-  values (created_tenant, auth.uid(), 'owner', 'active')
+  values (created_tenant, v_user_id, 'owner', 'active')
   on conflict ("tenantId", "userId") do update
   set role = excluded.role,
       status = excluded.status,
@@ -264,46 +352,8 @@ begin
 end;
 $$;
 
-alter table public.tenants enable row level security;
-alter table public.profiles enable row level security;
-alter table public.tenant_members enable row level security;
-alter table public.products enable row level security;
-alter table public.supplies enable row level security;
-alter table public.supply_price_history enable row level security;
-alter table public.technical_sheets enable row level security;
-alter table public.cash_registers enable row level security;
-alter table public.orders enable row level security;
-alter table public.financial_movements enable row level security;
-alter table public.inventory_movements enable row level security;
-
-create or replace function public.is_tenant_member(target_tenant uuid)
-returns boolean
-language sql
-stable
-as $$
-  select exists (
-    select 1
-    from public.tenant_members tm
-    where tm."tenantId" = target_tenant
-      and tm."userId" = auth.uid()
-      and tm.status = 'active'
-  );
-$$;
-
-create or replace function public.is_tenant_admin(target_tenant uuid)
-returns boolean
-language sql
-stable
-as $$
-  select exists (
-    select 1
-    from public.tenant_members tm
-    where tm."tenantId" = target_tenant
-      and tm."userId" = auth.uid()
-      and tm.status = 'active'
-      and tm.role in ('owner', 'admin')
-  );
-$$;
+revoke all on function public.ensure_profile_and_tenant() from public, anon;
+grant execute on function public.ensure_profile_and_tenant() to authenticated;
 
 create or replace function public.apply_supply_inventory_movement(
   p_tenant_id uuid,
@@ -323,7 +373,7 @@ declare
   v_unit text;
   v_new numeric;
 begin
-  if not public.is_tenant_member(p_tenant_id) then
+  if not private.is_tenant_member(p_tenant_id) then
     raise exception 'not authorized';
   end if;
 
@@ -363,91 +413,133 @@ begin
 end;
 $$;
 
-revoke all on function public.apply_supply_inventory_movement(uuid, uuid, numeric, text, text, numeric) from public;
+revoke all on function public.apply_supply_inventory_movement(uuid, uuid, numeric, text, text, numeric) from public, anon;
 grant execute on function public.apply_supply_inventory_movement(uuid, uuid, numeric, text, text, numeric) to authenticated;
 
+-- ============================================
+-- Row Level Security
+-- ============================================
+
+alter table public.tenants enable row level security;
+alter table public.profiles enable row level security;
+alter table public.tenant_members enable row level security;
+alter table public.products enable row level security;
+alter table public.supplies enable row level security;
+alter table public.supply_price_history enable row level security;
+alter table public.technical_sheets enable row level security;
+alter table public.cash_registers enable row level security;
+alter table public.orders enable row level security;
+alter table public.financial_movements enable row level security;
+alter table public.inventory_movements enable row level security;
+
+-- profiles
 drop policy if exists "profiles self read" on public.profiles;
-create policy "profiles self read" on public.profiles
-for select to authenticated
-using (user_id = auth.uid());
-
 drop policy if exists "profiles self write" on public.profiles;
-create policy "profiles self write" on public.profiles
+drop policy if exists "profiles self access" on public.profiles;
+create policy "profiles self access" on public.profiles
 for all to authenticated
-using (user_id = auth.uid())
-with check (user_id = auth.uid());
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
 
+-- tenants
 drop policy if exists "tenants member read" on public.tenants;
 create policy "tenants member read" on public.tenants
 for select to authenticated
-using (public.is_tenant_member(id));
+using (owner_user_id = (select auth.uid()) or private.is_tenant_member(id));
 
 drop policy if exists "tenants owner insert" on public.tenants;
 create policy "tenants owner insert" on public.tenants
 for insert to authenticated
-with check (owner_user_id = auth.uid());
+with check (owner_user_id = (select auth.uid()));
 
 drop policy if exists "tenants owner update" on public.tenants;
 create policy "tenants owner update" on public.tenants
 for update to authenticated
-using (owner_user_id = auth.uid())
-with check (owner_user_id = auth.uid());
+using (owner_user_id = (select auth.uid()))
+with check (owner_user_id = (select auth.uid()));
 
+-- tenant_members
 drop policy if exists "tenant members read" on public.tenant_members;
-create policy "tenant members read" on public.tenant_members
-for select to authenticated
-using (public.is_tenant_member("tenantId"));
-
 drop policy if exists "tenant members admin write" on public.tenant_members;
-create policy "tenant members admin write" on public.tenant_members
-for all to authenticated
-using (public.is_tenant_admin("tenantId"))
-with check (public.is_tenant_admin("tenantId"));
+drop policy if exists "tenant members select" on public.tenant_members;
+drop policy if exists "tenant members insert" on public.tenant_members;
+drop policy if exists "tenant members update" on public.tenant_members;
+drop policy if exists "tenant members delete" on public.tenant_members;
 
+create policy "tenant members select" on public.tenant_members
+for select to authenticated
+using (private.is_tenant_member("tenantId"));
+
+create policy "tenant members insert" on public.tenant_members
+for insert to authenticated
+with check (
+  private.is_tenant_admin("tenantId")
+  or (
+    "userId" = (select auth.uid())
+    and role = 'owner'
+    and exists (
+      select 1
+      from public.tenants t
+      where t.id = "tenantId"
+        and t.owner_user_id = (select auth.uid())
+    )
+  )
+);
+
+create policy "tenant members update" on public.tenant_members
+for update to authenticated
+using (private.is_tenant_admin("tenantId"))
+with check (private.is_tenant_admin("tenantId"));
+
+create policy "tenant members delete" on public.tenant_members
+for delete to authenticated
+using (private.is_tenant_admin("tenantId"));
+
+-- tenant-scoped tables
 drop policy if exists "products tenant access" on public.products;
 create policy "products tenant access" on public.products
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "supplies tenant access" on public.supplies;
 create policy "supplies tenant access" on public.supplies
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "supply history tenant access" on public.supply_price_history;
 create policy "supply history tenant access" on public.supply_price_history
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "inventory_movements tenant access" on public.inventory_movements;
 create policy "inventory_movements tenant access" on public.inventory_movements
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "technical sheets tenant access" on public.technical_sheets;
 create policy "technical sheets tenant access" on public.technical_sheets
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "cash registers tenant access" on public.cash_registers;
 create policy "cash registers tenant access" on public.cash_registers
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "orders tenant access" on public.orders;
 create policy "orders tenant access" on public.orders
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));
 
 drop policy if exists "financial movements tenant access" on public.financial_movements;
 create policy "financial movements tenant access" on public.financial_movements
 for all to authenticated
-using (public.is_tenant_member("tenantId"))
-with check (public.is_tenant_member("tenantId"));
+using (private.is_tenant_member("tenantId"))
+with check (private.is_tenant_member("tenantId"));

@@ -1,5 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { AUTH_STORAGE_KEY } from "./auth-storage";
+
+let browserClient: SupabaseClient | null = null;
 
 function requirePublicEnv(value: string | undefined, name: string): string {
   if (!value || value.trim().length === 0) {
@@ -36,18 +38,27 @@ function getCookie(name: string) {
   }
 }
 
+function secureCookieFlag() {
+  if (typeof window === "undefined") return "";
+  return window.location.protocol === "https:" ? "; Secure" : "";
+}
+
 function setCookie(name: string, value: string) {
   if (typeof document === "undefined") return;
   const encoded = encodeCookieValue(value);
-  document.cookie = `${name}=${encoded}; Path=/; Max-Age=604800; SameSite=Lax`;
+  document.cookie = `${name}=${encoded}; Path=/; Max-Age=604800; SameSite=Lax${secureCookieFlag()}`;
 }
 
 function removeCookie(name: string) {
   if (typeof document === "undefined") return;
-  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secureCookieFlag()}`;
 }
 
-export function getSupabaseBrowserClient() {
+export function getSupabaseBrowserClient(): SupabaseClient {
+  if (typeof window !== "undefined" && browserClient) {
+    return browserClient;
+  }
+
   // Next.js only inlines NEXT_PUBLIC_* when accessed directly (not via process.env[name]).
   const supabaseUrl = requirePublicEnv(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -58,7 +69,7 @@ export function getSupabaseBrowserClient() {
     "NEXT_PUBLIC_SUPABASE_ANON_KEY"
   );
 
-  return createClient(supabaseUrl, supabaseAnonKey, {
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -86,6 +97,12 @@ export function getSupabaseBrowserClient() {
       },
     },
   });
+
+  if (typeof window !== "undefined") {
+    browserClient = client;
+  }
+
+  return client;
 }
 
 

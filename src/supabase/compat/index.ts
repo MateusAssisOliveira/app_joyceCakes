@@ -15,7 +15,6 @@ export function getSdks() {
 }
 
 export * from "./provider";
-export * from "./client-provider";
 export * from "./SupabaseStore/use-collection";
 export * from "./SupabaseStore/use-doc";
 export * from "./non-blocking-updates";

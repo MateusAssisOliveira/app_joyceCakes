@@ -1,17 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, RefreshCw, Users, Building2, Database } from 'lucide-react';
+import { Loader2, RefreshCw, Users, Building2 } from 'lucide-react';
 import { useSupabaseStore, useUser } from '@/supabase/compat';
 import { useActiveTenant } from '@/hooks/use-active-tenant';
 import {
   createTenant,
   getTenantMembers,
-  importSyncServerDataToTenant,
   inviteTenantMemberByUid,
   listUserTenants,
-  migrateLegacyDataToTenant,
   switchActiveTenant,
 } from '@/services';
 import type { Tenant, TenantMember, TenantRole } from '@/types';
@@ -36,19 +34,10 @@ export default function TenantsPage() {
   const [isLoadingMembers, setIsLoadingMembers] = useState(false);
   const [isCreatingTenant, setIsCreatingTenant] = useState(false);
   const [isInviting, setIsInviting] = useState(false);
-  const [isMigrating, setIsMigrating] = useState(false);
-  const [isImportingSyncServer, setIsImportingSyncServer] = useState(false);
 
   const [newTenantName, setNewTenantName] = useState('');
   const [inviteUserId, setInviteUserId] = useState('');
   const [inviteRole, setInviteRole] = useState<TenantRole>('staff');
-  const [migrationSummary, setMigrationSummary] = useState<string | null>(null);
-  const [syncServerImportSummary, setSyncServerImportSummary] = useState<string | null>(null);
-
-  const activeTenant = useMemo(
-    () => tenants.find((tenant) => tenant.id === activeTenantId) || null,
-    [tenants, activeTenantId]
-  );
 
   const reloadTenants = useCallback(async () => {
     if (!user) return;
@@ -140,38 +129,6 @@ export default function TenantsPage() {
       toast({ variant: 'destructive', title: 'Erro ao convidar membro', description: error.message });
     } finally {
       setIsInviting(false);
-    }
-  };
-
-  const handleLegacyMigration = async () => {
-    if (!user || !activeTenantId) return;
-
-    setIsMigrating(true);
-    try {
-      const report = await migrateLegacyDataToTenant(SupabaseStore, user.uid, activeTenantId);
-      const summary = `products:${report.products} supplies:${report.supplies} history:${report.suppliesPriceHistory} sheets:${report.technicalSheets} orders:${report.orders} cash:${report.cashRegisters} moves:${report.financialMovements}`;
-      setMigrationSummary(summary);
-      toast({ title: 'Migracao concluida', description: 'Dados legados migrados para o tenant ativo.' });
-    } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Erro na migracao', description: error.message });
-    } finally {
-      setIsMigrating(false);
-    }
-  };
-
-  const handleSyncServerImport = async () => {
-    if (!user || !activeTenantId) return;
-
-    setIsImportingSyncServer(true);
-    try {
-      const report = await importSyncServerDataToTenant(SupabaseStore, user.uid, activeTenantId);
-      const summary = `products:${report.products} supplies:${report.supplies} orders:${report.orders} sheets:${report.technicalSheets}`;
-      setSyncServerImportSummary(summary);
-      toast({ title: 'Importacao concluida', description: 'Dados do Sync Server importados para o tenant ativo.' });
-    } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Erro na importacao do sync server', description: error.message });
-    } finally {
-      setIsImportingSyncServer(false);
     }
   };
 
@@ -268,47 +225,6 @@ export default function TenantsPage() {
               {members.length === 0 && <p className="text-sm text-muted-foreground">Nenhum membro encontrado.</p>}
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Database className="h-5 w-5" /> Migracao de Dados Legados</CardTitle>
-          <CardDescription>Migra dados de colecoes antigas para o tenant ativo.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <Button onClick={handleLegacyMigration} disabled={!activeTenantId || isMigrating} className="w-fit">
-            {isMigrating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Executar migracao
-          </Button>
-          {migrationSummary && (
-            <p className="text-sm text-muted-foreground">Resumo: {migrationSummary}</p>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Dica: execute uma vez por tenant apos atualizar para o modelo SaaS.
-          </p>
-          {activeTenant && (
-            <Badge variant="secondary" className="w-fit">Tenant alvo: {activeTenant.name}</Badge>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Database className="h-5 w-5" /> Importar do Sync Server</CardTitle>
-          <CardDescription>Importa dados do Postgres local via /api/sync para o tenant ativo.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <Button onClick={handleSyncServerImport} disabled={!activeTenantId || isImportingSyncServer} className="w-fit">
-            {isImportingSyncServer && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Importar do sync server
-          </Button>
-          {syncServerImportSummary && (
-            <p className="text-sm text-muted-foreground">Resumo: {syncServerImportSummary}</p>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Fonte: {process.env.NEXT_PUBLIC_SYNC_SERVER || 'http://localhost:4000'}
-          </p>
         </CardContent>
       </Card>
     </div>

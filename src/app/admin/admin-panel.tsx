@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense } from 'react';
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
 import {
@@ -28,7 +28,6 @@ import { ActiveLink } from '@/app/admin/active-link';
 import DynamicHeader from '@/app/admin/dynamic-header';
 import { useSupabase } from '@/supabase';
 import { SidebarInset } from '@/components/ui/sidebar';
-import { SyncStatusBadge } from '@/components/admin/sync-status-badge';
 import { useRouter } from 'next/navigation';
 import Loading from '@/app/admin/loading';
 
@@ -56,14 +55,6 @@ export default function AdminPanel({
     const pathname = usePathname();
     const { user, client } = useSupabase();
     const router = useRouter();
-
-    useEffect(() => {
-        console.time(`Page Transition to ${pathname}`);
-        return () => {
-            console.timeEnd(`Page Transition to ${pathname}`);
-        };
-    }, [pathname]);
-
 
     const handleSignOut = async () => {
         await client.auth.signOut();
@@ -140,7 +131,6 @@ export default function AdminPanel({
                                 <DynamicHeader />
                             </div>
                             <div className="flex items-center justify-end gap-3">
-                                <SyncStatusBadge />
                                 <Avatar className="h-10 w-10 border-2 border-primary/50 shadow-lg shadow-primary/20">
                                     <AvatarFallback className="bg-muted text-foreground font-bold">
                                         {user?.email ? user.email.charAt(0).toUpperCase() : <User />}

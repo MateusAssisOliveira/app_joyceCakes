@@ -43,7 +43,11 @@ const pageConfig: Record<string, { title: string, description: string }> = {
   },
   '/admin/operations': {
     title: 'Operações',
-    description: 'Priorize tarefas do dia, sincronização e decisões rápidas.',
+    description: 'Priorize tarefas do dia, reposição e decisões rápidas.',
+  },
+  '/admin/tenants': {
+    title: 'Tenants',
+    description: 'Gerencie empresas, troca de conta ativa e membros.',
   },
 };
 

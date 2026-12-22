@@ -189,15 +189,17 @@ export function SupplyDetailSheet({
     return () => mql.removeEventListener("change", apply);
   }, []);
 
-  useEffect(() => {
-    if (open) setTab("resumo");
-  }, [open, supply?.id]);
+  const supplyId = supply?.id;
 
   useEffect(() => {
-    if (!open || !supply || !tenantId || tab !== "mov") return;
+    if (open) setTab("resumo");
+  }, [open, supplyId]);
+
+  useEffect(() => {
+    if (!open || !supplyId || !tenantId || tab !== "mov") return;
     let cancelled = false;
     setMovLoading(true);
-    getInventoryMovements(null, tenantId, { supplyId: supply.id, limit: 250 })
+    getInventoryMovements(null, tenantId, { supplyId, limit: 250 })
       .then((rows) => {
         if (!cancelled) setMovements(rows);
       })
@@ -210,7 +212,7 @@ export function SupplyDetailSheet({
     return () => {
       cancelled = true;
     };
-  }, [open, supply?.id, tenantId, tab]);
+  }, [open, supplyId, tenantId, tab]);
 
   const supplyNames = useMemo(() => (supply ? { [supply.id]: supply.name } : {}), [supply]);
 
