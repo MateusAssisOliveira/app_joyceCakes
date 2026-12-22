@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { SupabaseProvider, useSupabase } from "@/supabase";
+import { InstallAppButton } from "@/components/pwa/install-app-button";
 
 function LoginPageContent() {
   const router = useRouter();
@@ -138,7 +139,7 @@ function LoginPageContent() {
 
   if (isUserLoading || user) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
+      <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-background px-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-muted-foreground">Verificando sessao...</p>
       </div>
@@ -146,7 +147,7 @@ function LoginPageContent() {
   }
 
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-muted/40">
+    <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-muted/40 px-4 py-6">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">Doce Caixa</CardTitle>
@@ -255,6 +256,7 @@ function LoginPageContent() {
           </Button>
         </CardFooter>
       </Card>
+      <InstallAppButton variant="login" />
     </div>
   );
 }

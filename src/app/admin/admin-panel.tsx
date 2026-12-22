@@ -32,6 +32,7 @@ import {
 import { ActiveLink } from "@/app/admin/active-link";
 import DynamicHeader from "@/app/admin/dynamic-header";
 import Loading from "@/app/admin/loading";
+import { InstallAppButton } from "@/components/pwa/install-app-button";
 import { useSupabase } from "@/supabase";
 
 const primaryNav = [
@@ -103,6 +104,9 @@ export default function AdminPanel({
             <SidebarFooter className="border-t border-sidebar-border/60 bg-sidebar/95 px-2 pb-4 pt-2">
               <SidebarMenu>
                 <SidebarMenuItem>
+                  <InstallAppButton variant="sidebar" />
+                </SidebarMenuItem>
+                <SidebarMenuItem>
                   <ActiveLink href="/admin/settings">
                     <Building2 />
                     Empresa & Equipe
@@ -122,8 +126,8 @@ export default function AdminPanel({
             </SidebarFooter>
           </Sidebar>
           <SidebarInset className="bg-transparent">
-            <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border/60 bg-background/80 px-3 backdrop-blur-xl sm:px-6 md:px-8">
-              <div className="flex items-center gap-2">
+            <header className="sticky top-0 z-30 flex min-h-16 md:h-20 pt-safe items-center justify-between gap-2 border-b border-border/60 bg-background/80 px-3 backdrop-blur-xl sm:px-6 md:px-8">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <SidebarTrigger className="md:hidden" />
                 {pathname !== "/admin/dashboard" && (
                   <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
@@ -133,11 +137,12 @@ export default function AdminPanel({
                   </Button>
                 )}
               </div>
-              <div className="flex-1 flex justify-center">
+              <div className="flex-1 min-w-0 flex justify-center">
                 <DynamicHeader />
               </div>
-              <div className="flex items-center justify-end gap-3">
-                <Avatar className="h-10 w-10 border-2 border-primary/50 shadow-lg shadow-primary/20">
+              <div className="flex items-center justify-end gap-2 shrink-0">
+                <InstallAppButton variant="header" />
+                <Avatar className="h-9 w-9 sm:h-10 sm:w-10 border-2 border-primary/50 shadow-lg shadow-primary/20">
                   <AvatarFallback className="bg-muted text-foreground font-bold">
                     {user?.email ? user.email.charAt(0).toUpperCase() : <User />}
                   </AvatarFallback>

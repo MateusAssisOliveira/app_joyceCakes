@@ -20,6 +20,7 @@ import "./printing.css";
 import { cn } from "@/lib/utils";
 import { activeThemeClass } from "@/lib/theme";
 import { Toaster } from "@/components/ui/toaster";
+import { PwaRegister } from "@/components/pwa/pwa-register";
 
 const lora = Lora({
   subsets: ["latin"],
@@ -35,10 +36,22 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: "Doce Caixa | Gestão para Confeitaria",
-  description: "Sistema de gestão para sua confeitaria.",
+  description: "PDV, encomendas, estoque, receitas, caixa e DRE para confeitarias.",
+  applicationName: "Doce Caixa",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Doce Caixa",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
+  themeColor: "#EC467D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -62,6 +75,7 @@ export default function RootLayout({
       >
         {children}
         <Toaster />
+        <PwaRegister />
       </body>
     </html>
   );

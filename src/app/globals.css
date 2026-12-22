@@ -9,6 +9,16 @@
   html,
   body {
     min-height: 100%;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   * {
@@ -20,7 +30,12 @@
       radial-gradient(circle at 8% 8%, hsl(var(--primary) / 0.08), transparent 34%),
       radial-gradient(circle at 88% 18%, hsl(var(--accent) / 0.1), transparent 30%),
       radial-gradient(circle at 50% 120%, hsl(var(--primary) / 0.06), transparent 42%);
-    background-attachment: fixed;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      background-attachment: fixed;
+    }
   }
 }
 
@@ -59,6 +74,10 @@
 
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
   }
 }
 

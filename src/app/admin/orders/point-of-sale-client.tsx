@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Card,
   CardHeader,
@@ -55,6 +55,8 @@ import {
   CalendarClock,
   Copy,
   MessageCircle,
+  ClipboardList,
+  Zap,
 } from "lucide-react";
 import { cancelOrder, settleOrderPayment, updateOrderStatus } from "@/services";
 import type { Order, OrderStatus, Product } from "@/types";
@@ -64,7 +66,9 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrentUser, useSupabaseCollection } from "@/supabase";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NewOrderDialog } from "@/components/admin/orders/new-order-dialog";
+import { PosQuickSale } from "@/components/admin/orders/pos-quick-sale";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 import { toDate } from "@/lib/timestamp-utils";
 import {
@@ -182,7 +186,16 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
   const [isSettling, setIsSettling] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState<OrderFilter>("all");
+  const [activeTab, setActiveTab] = useState<"orders" | "pos">("orders");
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "pos") {
+      setActiveTab("pos");
+    }
+  }, []);
 
   const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
@@ -426,6 +439,31 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
 
   return (
     <>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as "orders" | "pos")}
+        className="w-full flex-1 flex flex-col gap-4"
+      >
+        <TabsList className="grid w-full max-w-md grid-cols-2 h-11">
+          <TabsTrigger value="orders" className="gap-1.5 text-xs sm:text-sm">
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            <span className="truncate">Pedidos & Encomendas</span>
+          </TabsTrigger>
+          <TabsTrigger value="pos" className="gap-1.5 text-xs sm:text-sm">
+            <Zap className="h-4 w-4 shrink-0" />
+            <span className="truncate">Modo POS Rápido</span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="pos" className="mt-0 flex-1">
+          <PosQuickSale
+            products={products || []}
+            user={user}
+            tenantId={activeTenantId || undefined}
+          />
+        </TabsContent>
+
+        <TabsContent value="orders" className="mt-0 flex-1 flex flex-col">
       <Card className="w-full flex-1 flex flex-col">
         <CardHeader className="gap-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -730,6 +768,8 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
           </div>
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Dialog de Detalhes, Recibo e WhatsApp */}
       <Dialog
