@@ -19,11 +19,19 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-jakarta)", ...fontFamily.sans],
-        headline: ["var(--font-fraunces)", "Georgia", ...fontFamily.serif],
-        body: ["var(--font-jakarta)", ...fontFamily.sans],
+        sans: ["var(--font-inter)", ...fontFamily.sans],
+        headline: ["var(--font-playfair)", "Georgia", ...fontFamily.serif],
+        body: ["var(--font-inter)", ...fontFamily.sans],
       },
       colors: {
+        charcoal: "#211B1C",
+        champagne: {
+          DEFAULT: "hsl(var(--champagne))",
+          foreground: "hsl(var(--champagne-foreground))",
+        },
+        blush: "#F8DDE0",
+        cream: "#FFF5EF",
+        surface: "#FFFCFA",
         "primary-pink": "hsl(var(--primary))",
         "secondary-cream": "hsl(var(--secondary))",
         "accent-chocolate": "hsl(var(--accent-foreground))",
@@ -41,6 +49,7 @@ export default {
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -61,14 +70,17 @@ export default {
         },
         success: {
           DEFAULT: "hsl(var(--success))",
+          soft: "hsl(var(--success-soft))",
           foreground: "hsl(var(--success-foreground))",
         },
         warning: {
           DEFAULT: "hsl(var(--warning))",
+          soft: "hsl(var(--warning-soft))",
           foreground: "hsl(var(--warning-foreground))",
         },
         info: {
           DEFAULT: "hsl(var(--info))",
+          soft: "hsl(var(--info-soft))",
           foreground: "hsl(var(--info-foreground))",
         },
         border: "hsl(var(--border))",
@@ -93,9 +105,11 @@ export default {
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        "2xl": "1.25rem",
+        xl: "1rem",
+        lg: "0.875rem",
+        md: "0.75rem",
+        sm: "0.5rem",
       },
       keyframes: {
         "accordion-down": {
@@ -103,8 +117,8 @@ export default {
           to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
       },
       animation: {
@@ -112,9 +126,10 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       boxShadow: {
-        xs: "0 1px 2px 0 hsl(var(--foreground) / 0.04)",
-        sm: "0 2px 8px -2px hsl(var(--foreground) / 0.06), 0 1px 2px -1px hsl(var(--foreground) / 0.04)",
-        card: "0 8px 24px -16px hsl(var(--foreground) / 0.14), 0 1px 2px 0 hsl(var(--foreground) / 0.04)",
+        xs: "0 1px 3px 0 hsl(350 20% 20% / 0.04)",
+        sm: "0 6px 18px -10px hsl(350 20% 20% / 0.12), 0 1px 3px 0 hsl(350 20% 20% / 0.04)",
+        card: "0 12px 32px -18px hsl(350 24% 20% / 0.16), 0 2px 6px 0 hsl(350 20% 20% / 0.04)",
+        pill: "0 6px 16px -6px hsl(345 55% 51% / 0.45)",
       },
     },
   },

@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/table';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { KpiCard } from '@/components/design-system/kpi-card';
+import { EmptyState } from '@/components/design-system/empty-state';
 import { Info, Loader, TrendingDown, TrendingUp, DollarSign, Percent } from 'lucide-react';
 import type { DateLike, FinancialMovement, Order } from '@/types';
 
@@ -238,71 +240,34 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Faturamento (Receita Bruta)</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums">{formatCurrency(summary.grossRevenue)}</div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {summary.orderCount} pedido(s) ativo(s)
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Lucro Bruto</CardTitle>
-            <TrendingUp className="h-4 w-4 text-success" />
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold tabular-nums ${
-                summary.grossProfit >= 0 ? 'text-success' : 'text-destructive'
-              }`}
-            >
-              {formatCurrency(summary.grossProfit)}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Margem bruta: {formatPercent(summary.grossMargin)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas Operacionais</CardTitle>
-            <TrendingDown className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold tabular-nums text-destructive">
-              {formatCurrency(summary.operatingExpenses)}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {summary.operatingExpenseRows.length} categoria(s) no período
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Resultado Líquido Estimado</CardTitle>
-            <Percent className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold tabular-nums ${
-                summary.netProfit >= 0 ? 'text-success' : 'text-destructive'
-              }`}
-            >
-              {formatCurrency(summary.netProfit)}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Margem líquida: {formatPercent(summary.netMargin)}
-            </p>
-          </CardContent>
-        </Card>
+        <KpiCard
+          title="Faturamento (Receita Bruta)"
+          value={formatCurrency(summary.grossRevenue)}
+          description={`${summary.orderCount} pedido(s) ativo(s)`}
+          icon={DollarSign}
+          tone="rose"
+        />
+        <KpiCard
+          title="Lucro Bruto"
+          value={formatCurrency(summary.grossProfit)}
+          description={`Margem bruta: ${formatPercent(summary.grossMargin)}`}
+          icon={TrendingUp}
+          tone={summary.grossProfit >= 0 ? 'success' : 'rose'}
+        />
+        <KpiCard
+          title="Despesas Operacionais"
+          value={formatCurrency(summary.operatingExpenses)}
+          description={`${summary.operatingExpenseRows.length} categoria(s) no período`}
+          icon={TrendingDown}
+          tone="warning"
+        />
+        <KpiCard
+          title="Resultado Líquido Estimado"
+          value={formatCurrency(summary.netProfit)}
+          description={`Margem líquida: ${formatPercent(summary.netMargin)}`}
+          icon={Percent}
+          tone={summary.netProfit >= 0 ? 'lilac' : 'rose'}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -410,7 +375,11 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
             </CardHeader>
             <CardContent>
               {summary.paymentRows.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum pedido neste período.</p>
+                <EmptyState
+                  variant="finance"
+                  title="Nenhum pedido neste período."
+                  className="py-6"
+                />
               ) : (
                 <div className="space-y-3">
                   {summary.paymentRows.map((row) => (

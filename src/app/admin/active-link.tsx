@@ -21,10 +21,10 @@ export function ActiveLink({ href, children }: ActiveLinkProps) {
       asChild
       isActive={isActive}
       className={cn(
-        "h-10 rounded-lg px-3 text-sm font-medium transition-colors",
+        "h-11 rounded-full px-4 text-sm font-medium transition-all duration-150 [&_svg]:h-[18px] [&_svg]:w-[18px]",
         isActive
-          ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground shadow-xs"
-          : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-pill hover:bg-sidebar-primary/95 hover:text-sidebar-primary-foreground [&_svg]:text-white"
+          : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:text-champagne"
       )}
     >
       <Link href={href}>{children}</Link>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "doce-caixa-v2";
+const CACHE_NAME = "doce-caixa-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,

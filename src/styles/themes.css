@@ -1,175 +1,178 @@
 /*
-  Tokens de tema do Doce Caixa — Atelier Patisserie
-  Edite os valores em HSL: matiz saturacao% luminosidade%
-  Nota shadcn/ui: --accent e usado em hover de botoes ghost/outline e dropdowns,
-  por isso permanece uma superficie suave com alto contraste de texto.
+  Tokens Oficiais — Doce Caixa Design System
+  Paleta obrigatória:
+    Charcoal:  #211B1C (350 10% 12%)
+    Champagne: #D6A46C (32 56% 63%)
+    Primary:   #C83E60 (345 55% 51%)
+    Cream:     #FFF5EF (23 100% 97%)
+    Surface:   #FFFCFA (24 100% 99%)
+    Blush:     #F8DDE0 (353 67% 92%)
+    Text:      #302020 (0 20% 16%)
+    Success:   #D5EBDD / #2E8B57
+    Warning:   #FFE2C2 / #D97706
+    Danger:    #D83F4D (354 66% 55%)
+    Muted:     #887A78 (7 6% 50%)
 */
 
 :root {
-  --radius: 0.75rem;
+  --radius: 1rem;
 }
 
-/* Tema padrao ativo: Atelier Patisserie (Porcelana Quente + Framboesa Velvet + Espresso) */
-.theme-cream-soft {
-  --background: 38 33% 96%;
-  --foreground: 18 19% 10%;
+.theme-cream-soft,
+.theme-doce-caixa {
+  /* Core surfaces */
+  --background: 23 100% 97%;           /* #FFF5EF Cream */
+  --foreground: 0 20% 16%;             /* #302020 Text */
 
-  --card: 0 0% 100%;
-  --card-foreground: 18 19% 10%;
+  --card: 24 100% 99%;                 /* #FFFCFA Surface */
+  --card-foreground: 0 20% 16%;        /* #302020 */
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 18 19% 10%;
+  --popover: 24 100% 99%;              /* #FFFCFA */
+  --popover-foreground: 0 20% 16%;
 
-  --primary: 343 52% 48%;
+  /* Brand & interactive */
+  --primary: 345 55% 51%;              /* #C83E60 Primary */
+  --primary-hover: 345 58% 44%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 344 48% 94%;
-  --secondary-foreground: 342 56% 31%;
+  --secondary: 353 67% 92%;            /* #F8DDE0 Blush */
+  --secondary-foreground: 345 52% 32%;
 
-  --muted: 37 29% 92%;
-  --muted-foreground: 23 12% 37%;
+  --muted: 24 55% 94%;                 /* Soft cream muted */
+  --muted-foreground: 7 7% 44%;        /* High-contrast warm muted >= 4.5:1 */
 
-  --accent: 34 32% 93%;
-  --accent-foreground: 18 19% 10%;
+  /* Hover surface for shadcn outline/ghost buttons & menus */
+  --accent: 353 67% 94%;               /* Very soft blush */
+  --accent-foreground: 0 20% 16%;      /* Charcoal text */
 
-  --destructive: 4 76% 40%;
+  /* Premium metallic accent */
+  --champagne: 32 56% 63%;             /* #D6A46C Champagne */
+  --champagne-foreground: 350 10% 12%;
+
+  /* Charcoal surface */
+  --charcoal: 350 10% 12%;             /* #211B1C Charcoal */
+
+  /* Semantic status tokens */
+  --destructive: 354 66% 50%;          /* #D83F4D-derived accessible */
   --destructive-foreground: 0 0% 100%;
 
-  --success: 152 69% 28%;
+  --success: 145 50% 34%;              /* Deep sage green text */
+  --success-soft: 142 36% 88%;         /* #D5EBDD Success pastel bg */
   --success-foreground: 0 0% 100%;
 
-  --warning: 32 95% 37%;
+  --warning: 28 84% 40%;               /* Deep amber text */
+  --warning-soft: 31 100% 88%;         /* #FFE2C2 Warning pastel bg */
   --warning-foreground: 0 0% 100%;
 
-  --info: 204 65% 33%;
+  --info: 274 38% 48%;                 /* Soft lilac-violet (Caixa card) */
+  --info-soft: 276 58% 93%;
   --info-foreground: 0 0% 100%;
 
-  --border: 35 24% 86%;
-  --input: 35 22% 84%;
-  --ring: 343 52% 48%;
+  --border: 18 35% 90%;                /* Delicate warm hairline */
+  --input: 18 28% 86%;
+  --ring: 345 55% 51%;                 /* Primary rose focus ring */
 
-  --sidebar-background: 16 19% 11%;
-  --sidebar-foreground: 34 26% 90%;
-  --sidebar-primary: 343 52% 48%;
+  /* Sidebar (#211B1C Charcoal + #D6A46C Champagne + #C83E60 active pill) */
+  --sidebar-background: 350 10% 12%;   /* #211B1C */
+  --sidebar-foreground: 23 52% 94%;    /* Cream text */
+  --sidebar-primary: 345 55% 51%;      /* #C83E60 active pill */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 18 18% 18%;
-  --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 18 16% 18%;
-  --sidebar-ring: 343 52% 58%;
+  --sidebar-accent: 350 10% 18%;       /* Subtle hover */
+  --sidebar-accent-foreground: 23 65% 97%;
+  --sidebar-border: 350 8% 20%;
+  --sidebar-ring: 32 56% 63%;
 
-  --chart-1: 343 52% 48%;
-  --chart-2: 33 56% 51%;
-  --chart-3: 152 69% 32%;
-  --chart-4: 204 65% 38%;
-  --chart-5: 25 32% 36%;
+  /* Charts */
+  --chart-1: 345 55% 51%;              /* Rose Primary */
+  --chart-2: 145 42% 45%;              /* Soft Green */
+  --chart-3: 32 82% 58%;               /* Warm Amber */
+  --chart-4: 274 45% 62%;              /* Soft Lilac */
+  --chart-5: 32 56% 63%;               /* Champagne */
 }
 
-/* Tema alternativo: Blush & Framboesa (mais luminoso e delicado) */
+/* Mantem compatibilidade com eventuais referencias legadas de classe de tema */
 .theme-vibrant-pink {
-  --background: 348 42% 97%;
-  --foreground: 342 26% 14%;
-
-  --card: 0 0% 100%;
-  --card-foreground: 342 26% 14%;
-
-  --popover: 0 0% 100%;
-  --popover-foreground: 342 26% 14%;
-
-  --primary: 343 66% 47%;
+  --background: 353 67% 96%;
+  --foreground: 0 20% 16%;
+  --card: 24 100% 99%;
+  --card-foreground: 0 20% 16%;
+  --popover: 24 100% 99%;
+  --popover-foreground: 0 20% 16%;
+  --primary: 345 55% 51%;
   --primary-foreground: 0 0% 100%;
-
-  --secondary: 345 60% 93%;
-  --secondary-foreground: 342 58% 28%;
-
-  --muted: 346 32% 93%;
-  --muted-foreground: 340 12% 38%;
-
-  --accent: 345 45% 94%;
-  --accent-foreground: 342 26% 14%;
-
-  --destructive: 4 76% 40%;
+  --secondary: 353 67% 92%;
+  --secondary-foreground: 345 52% 32%;
+  --muted: 353 42% 93%;
+  --muted-foreground: 7 7% 44%;
+  --accent: 353 67% 93%;
+  --accent-foreground: 0 20% 16%;
+  --champagne: 32 56% 63%;
+  --charcoal: 350 10% 12%;
+  --destructive: 354 66% 50%;
   --destructive-foreground: 0 0% 100%;
-
-  --success: 152 69% 28%;
-  --success-foreground: 0 0% 100%;
-
-  --warning: 32 95% 37%;
-  --warning-foreground: 0 0% 100%;
-
-  --info: 204 65% 33%;
-  --info-foreground: 0 0% 100%;
-
-  --border: 345 28% 87%;
-  --input: 345 26% 85%;
-  --ring: 343 66% 47%;
-
-  --sidebar-background: 343 38% 18%;
-  --sidebar-foreground: 345 32% 92%;
-  --sidebar-primary: 343 66% 52%;
+  --success: 145 50% 34%;
+  --success-soft: 142 36% 88%;
+  --warning: 28 84% 40%;
+  --warning-soft: 31 100% 88%;
+  --info: 274 38% 48%;
+  --info-soft: 276 58% 93%;
+  --border: 353 32% 89%;
+  --input: 353 28% 85%;
+  --ring: 345 55% 51%;
+  --sidebar-background: 350 10% 12%;
+  --sidebar-foreground: 23 52% 94%;
+  --sidebar-primary: 345 55% 51%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 343 34% 26%;
-  --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 343 30% 24%;
-  --sidebar-ring: 343 66% 58%;
-
-  --chart-1: 343 66% 47%;
-  --chart-2: 33 56% 51%;
-  --chart-3: 152 69% 32%;
-  --chart-4: 204 65% 38%;
-  --chart-5: 330 40% 42%;
+  --sidebar-accent: 350 10% 18%;
+  --sidebar-accent-foreground: 23 65% 97%;
+  --sidebar-border: 350 8% 20%;
+  --sidebar-ring: 32 56% 63%;
+  --chart-1: 345 55% 51%;
+  --chart-2: 145 42% 45%;
+  --chart-3: 32 82% 58%;
+  --chart-4: 274 45% 62%;
+  --chart-5: 32 56% 63%;
 }
 
-/* Tema alternativo: Caramelo & Cafe (editorial classico sem rosa) */
 .theme-admin-original {
-  --background: 36 33% 96%;
-  --foreground: 24 22% 11%;
-
-  --card: 0 0% 100%;
-  --card-foreground: 24 22% 11%;
-
-  --popover: 0 0% 100%;
-  --popover-foreground: 24 22% 11%;
-
-  --primary: 26 72% 36%;
+  --background: 23 100% 97%;
+  --foreground: 0 20% 16%;
+  --card: 24 100% 99%;
+  --card-foreground: 0 20% 16%;
+  --popover: 24 100% 99%;
+  --popover-foreground: 0 20% 16%;
+  --primary: 345 55% 51%;
   --primary-foreground: 0 0% 100%;
-
-  --secondary: 35 45% 91%;
-  --secondary-foreground: 24 45% 24%;
-
-  --muted: 34 26% 91%;
-  --muted-foreground: 25 14% 38%;
-
-  --accent: 35 35% 92%;
-  --accent-foreground: 24 22% 11%;
-
-  --destructive: 4 76% 40%;
+  --secondary: 353 67% 92%;
+  --secondary-foreground: 345 52% 32%;
+  --muted: 24 55% 94%;
+  --muted-foreground: 7 7% 44%;
+  --accent: 353 67% 94%;
+  --accent-foreground: 0 20% 16%;
+  --champagne: 32 56% 63%;
+  --charcoal: 350 10% 12%;
+  --destructive: 354 66% 50%;
   --destructive-foreground: 0 0% 100%;
-
-  --success: 152 69% 28%;
-  --success-foreground: 0 0% 100%;
-
-  --warning: 32 95% 37%;
-  --warning-foreground: 0 0% 100%;
-
-  --info: 204 65% 33%;
-  --info-foreground: 0 0% 100%;
-
-  --border: 34 20% 85%;
-  --input: 34 18% 83%;
-  --ring: 26 72% 36%;
-
-  --sidebar-background: 24 22% 12%;
-  --sidebar-foreground: 34 26% 90%;
-  --sidebar-primary: 26 72% 42%;
+  --success: 145 50% 34%;
+  --success-soft: 142 36% 88%;
+  --warning: 28 84% 40%;
+  --warning-soft: 31 100% 88%;
+  --info: 274 38% 48%;
+  --info-soft: 276 58% 93%;
+  --border: 18 35% 90%;
+  --input: 18 28% 86%;
+  --ring: 345 55% 51%;
+  --sidebar-background: 350 10% 12%;
+  --sidebar-foreground: 23 52% 94%;
+  --sidebar-primary: 345 55% 51%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 24 19% 20%;
-  --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 24 18% 19%;
-  --sidebar-ring: 26 72% 52%;
-
-  --chart-1: 26 72% 36%;
-  --chart-2: 38 68% 50%;
-  --chart-3: 152 69% 32%;
-  --chart-4: 204 65% 38%;
-  --chart-5: 12 40% 42%;
+  --sidebar-accent: 350 10% 18%;
+  --sidebar-accent-foreground: 23 65% 97%;
+  --sidebar-border: 350 8% 20%;
+  --sidebar-ring: 32 56% 63%;
+  --chart-1: 345 55% 51%;
+  --chart-2: 145 42% 45%;
+  --chart-3: 32 82% 58%;
+  --chart-4: 274 45% 62%;
+  --chart-5: 32 56% 63%;
 }

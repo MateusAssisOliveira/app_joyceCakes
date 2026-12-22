@@ -48,11 +48,11 @@ export default function DynamicHeader() {
   }
 
   return (
-    <div className="flex min-w-0 max-w-full flex-col items-center justify-center text-center">
+    <div className="flex min-w-0 max-w-full flex-col items-center md:items-start justify-center text-center md:text-left">
       <h1 className="font-headline text-lg sm:text-2xl font-bold text-foreground truncate max-w-full">
         {config.title}
       </h1>
-      <p className="text-sm text-muted-foreground mt-0.5 hidden md:block truncate max-w-full">
+      <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 hidden md:block truncate max-w-full">
         {config.description}
       </p>
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import "./printing.css";
 import { cn } from "@/lib/utils";
@@ -7,16 +7,16 @@ import { activeThemeClass } from "@/lib/theme";
 import { Toaster } from "@/components/ui/toaster";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 
-const fraunces = Fraunces({
+const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
-  variable: "--font-fraunces",
+  variable: "--font-playfair",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -30,13 +30,13 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: "/icons/icon-192.png",
+    icon: "/assets/brand/doce-caixa-symbol.svg",
     apple: "/icons/apple-touch-icon.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#B83B5E",
+  themeColor: "#C83E60",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -54,8 +54,8 @@ export default function RootLayout({
         className={cn(
           "h-full bg-background font-sans text-foreground antialiased",
           activeThemeClass,
-          fraunces.variable,
-          plusJakarta.variable
+          playfair.variable,
+          inter.variable
         )}
       >
         {children}

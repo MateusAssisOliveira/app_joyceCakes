@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
 import {
   Table,
   TableBody,
@@ -21,6 +22,8 @@ import {
   Package,
 } from "lucide-react";
 import type { Supply } from "@/types";
+import { EmptyState } from "@/components/design-system/empty-state";
+import { getIngredientImage } from "@/lib/ingredient-assets";
 import { cn } from "@/lib/utils";
 
 const ITEMS_PER_PAGE = 10;
@@ -135,11 +138,32 @@ export function SupplyTable({
               )}
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-medium">{supply.name}</p>
-                  {supply.brand ? (
-                    <p className="text-xs text-muted-foreground">{supply.brand}</p>
-                  ) : null}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card">
+                    {(() => {
+                      const imgSrc = getIngredientImage(supply.name, resolvedType);
+                      return imgSrc ? (
+                        <Image
+                          src={imgSrc}
+                          alt={supply.name}
+                          width={44}
+                          height={44}
+                          className="h-full w-full object-cover"
+                          unoptimized
+                        />
+                      ) : resolvedType === "packaging" ? (
+                        <Package className="h-5 w-5 text-primary/70" />
+                      ) : (
+                        <FlaskConical className="h-5 w-5 text-primary/70" />
+                      );
+                    })()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{supply.name}</p>
+                    {supply.brand ? (
+                      <p className="text-xs text-muted-foreground truncate">{supply.brand}</p>
+                    ) : null}
+                  </div>
                 </div>
                 <Badge variant="outline" className="shrink-0 font-normal">
                   {resolvedType === "packaging" ? <Package className="h-3 w-3" /> : <FlaskConical className="h-3 w-3" />}
@@ -158,9 +182,11 @@ export function SupplyTable({
           );
         })}
         {supplies.length === 0 && (
-          <div className="h-24 rounded-lg border text-center text-sm text-muted-foreground flex items-center justify-center">
-            Nenhum insumo encontrado.
-          </div>
+          <EmptyState
+            variant="stock"
+            title="Nenhum insumo encontrado."
+            description="Cadastre sua primeira ficha para acompanhar saldo e alertas."
+          />
         )}
       </div>
 
@@ -189,13 +215,36 @@ export function SupplyTable({
                   className="cursor-pointer"
                 >
                   <TableCell>
-                    <div className="font-medium">{supply.name}</div>
-                    {supply.brand ? (
-                      <div className="text-xs text-muted-foreground">{supply.brand}</div>
-                    ) : null}
-                    {supply.category ? (
-                      <div className="text-xs text-muted-foreground">{supply.category}</div>
-                    ) : null}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card">
+                        {(() => {
+                          const imgSrc = getIngredientImage(supply.name, resolvedType);
+                          return imgSrc ? (
+                            <Image
+                              src={imgSrc}
+                              alt={supply.name}
+                              width={40}
+                              height={40}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
+                          ) : resolvedType === "packaging" ? (
+                            <Package className="h-4 w-4 text-primary/70" />
+                          ) : (
+                            <FlaskConical className="h-4 w-4 text-primary/70" />
+                          );
+                        })()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{supply.name}</div>
+                        {supply.brand ? (
+                          <div className="text-xs text-muted-foreground truncate">{supply.brand}</div>
+                        ) : null}
+                        {supply.category ? (
+                          <div className="text-xs text-muted-foreground truncate">{supply.category}</div>
+                        ) : null}
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -218,10 +267,7 @@ export function SupplyTable({
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={supply.isActive !== false ? "default" : "outline"}
-                      className={cn(supply.isActive !== false && "bg-emerald-600 hover:bg-emerald-600")}
-                    >
+                    <Badge variant={supply.isActive !== false ? "success" : "outline"}>
                       {supply.isActive !== false ? "Ativo" : "Arquivado"}
                     </Badge>
                   </TableCell>

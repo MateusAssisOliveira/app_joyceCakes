@@ -84,7 +84,7 @@ export function InstallAppButton({ variant = "header" }: InstallAppButtonProps) 
           variant="outline"
           size="sm"
           onClick={handleInstallClick}
-          className="h-9 gap-1.5 px-2.5 sm:px-3 shrink-0"
+          className="h-10 gap-2 rounded-full border-border bg-card px-3.5 text-foreground shadow-sm hover:bg-accent shrink-0"
           title="Instalar Doce Caixa como app"
         >
           <Download className="h-4 w-4 text-primary" />
@@ -97,9 +97,9 @@ export function InstallAppButton({ variant = "header" }: InstallAppButtonProps) 
           type="button"
           variant="ghost"
           onClick={handleInstallClick}
-          className="w-full justify-start rounded-xl text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="h-10 w-full justify-start rounded-full px-4 text-sm font-medium text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:text-champagne"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-[18px] w-[18px]" />
           Instalar App
         </Button>
       )}

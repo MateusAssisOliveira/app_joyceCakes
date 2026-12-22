@@ -45,6 +45,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, FileSpreadsheet, ChefHat } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/design-system/empty-state";
 import { inactivateProduct, reactivateProduct } from "@/services";
 import type { Product, TechnicalSheet, Supply } from "@/types";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
@@ -253,7 +254,7 @@ export function ProductsClient() {
                       <span className="font-semibold">{product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <Badge variant={product.isActive !== false ? "default" : "outline"} className={cn(product.isActive !== false && "bg-emerald-500 hover:bg-emerald-600")}>
+                      <Badge variant={product.isActive !== false ? "success" : "outline"}>
                         {product.isActive !== false ? "Ativo" : "Arquivado"}
                       </Badge>
                       <Button size="sm" variant="outline" onClick={() => handleOpenFormDialog(product)}>
@@ -264,9 +265,11 @@ export function ProductsClient() {
                   </div>
                 ))}
                 {filteredProducts.length === 0 && (
-                  <div className="h-24 rounded-lg border text-center text-sm text-muted-foreground flex items-center justify-center">
-                    Nenhum produto encontrado.
-                  </div>
+                  <EmptyState
+                    variant="products"
+                    title="Nenhum produto encontrado."
+                    description="Clique em Adicionar para montar seu primeiro produto."
+                  />
                 )}
               </div>
 
@@ -304,7 +307,7 @@ export function ProductsClient() {
                                   {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                               </TableCell>
                               <TableCell>
-                                <Badge variant={product.isActive !== false ? "default" : "outline"} className={cn(product.isActive !== false && "bg-emerald-500 hover:bg-emerald-600")}>
+                                <Badge variant={product.isActive !== false ? "success" : "outline"}>
                                     {product.isActive !== false ? "Ativo" : "Arquivado"}
                                 </Badge>
                               </TableCell>

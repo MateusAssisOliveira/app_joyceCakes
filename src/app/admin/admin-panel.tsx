@@ -1,18 +1,18 @@
 "use client";
 
 import React, { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
-  CakeSlice,
   DollarSign,
   House,
-  LayoutDashboard,
+  LayoutGrid,
   LogOut,
   NotebookPen,
   Package,
-  Terminal,
+  ShoppingCart,
   User,
   Warehouse,
 } from "lucide-react";
@@ -37,8 +37,8 @@ import { cn } from "@/lib/utils";
 import { useSupabase } from "@/supabase";
 
 const primaryNav = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/orders", label: "Vendas (PDV)", icon: Terminal },
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/admin/orders", label: "Vendas (PDV)", icon: ShoppingCart },
   { href: "/admin/cash-flow", label: "Financeiro", icon: DollarSign },
   { href: "/admin/inventory", label: "Estoque", icon: Warehouse },
   { href: "/admin/products", label: "Produtos", icon: Package },
@@ -46,8 +46,8 @@ const primaryNav = [
 ];
 
 const mobileNav = [
-  { href: "/admin/dashboard", label: "Início", icon: LayoutDashboard },
-  { href: "/admin/orders", label: "Vendas", icon: Terminal },
+  { href: "/admin/dashboard", label: "Início", icon: LayoutGrid },
+  { href: "/admin/orders", label: "Vendas", icon: ShoppingCart },
   { href: "/admin/cash-flow", label: "Caixa", icon: DollarSign },
   { href: "/admin/inventory", label: "Estoque", icon: Warehouse },
   { href: "/admin/products", label: "Produtos", icon: Package },
@@ -59,6 +59,7 @@ export default function AdminPanel({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isDashboard = pathname === "/admin/dashboard";
   const { user, client } = useSupabase();
   const router = useRouter();
 
@@ -71,42 +72,54 @@ export default function AdminPanel({
     <div className="min-h-screen-dynamic">
       <SidebarProvider>
         <div className="group/sidebar-wrapper flex min-h-screen-dynamic w-full">
-          <Sidebar className="border-r border-sidebar-border">
-            <SidebarHeader className="border-b border-sidebar-border bg-sidebar">
-              <div className="flex items-center gap-3 px-4 py-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
-                  <CakeSlice className="h-5 w-5" />
-                </div>
-                <div className="flex flex-col leading-tight">
-                  <span className="font-headline text-lg font-semibold text-sidebar-foreground">
-                    Doce Caixa
-                  </span>
-                  <span className="text-[11px] text-sidebar-foreground/60">
-                    Gestão para Confeitaria
-                  </span>
-                </div>
-              </div>
+          <Sidebar className="border-r border-[#D6A46C]/25 bg-charcoal">
+            <SidebarHeader className="bg-charcoal px-4 pb-3 pt-6">
+              <Link
+                href="/admin/dashboard"
+                className="flex flex-col items-center gap-1 text-center focus:outline-none"
+              >
+                <Image
+                  src="/assets/brand/doce-caixa-symbol.svg"
+                  alt="Doce Caixa"
+                  width={56}
+                  height={56}
+                  className="h-14 w-14"
+                  priority
+                  unoptimized
+                />
+                <span className="font-headline text-[24px] font-semibold leading-none tracking-tight text-champagne">
+                  Doce Caixa
+                </span>
+                <span className="mt-0.5 flex items-center gap-2 text-[11px] tracking-[0.14em] text-[#FFF5EF]/75">
+                  <span className="h-px w-4 bg-champagne/45" />
+                  Confeitaria
+                  <span className="h-px w-4 bg-champagne/45" />
+                </span>
+              </Link>
             </SidebarHeader>
-            <SidebarContent className="bg-sidebar px-3 py-4">
-              <SidebarMenu className="gap-1">
+
+            <SidebarContent className="bg-charcoal px-3 py-4">
+              <SidebarMenu className="gap-1.5">
                 {primaryNav.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <ActiveLink href={item.href}>
-                      <item.icon className="h-4 w-4" />
+                      <item.icon />
                       <span>{item.label}</span>
                     </ActiveLink>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
             </SidebarContent>
-            <SidebarFooter className="border-t border-sidebar-border bg-sidebar px-3 pb-4 pt-3">
-              <SidebarMenu className="gap-1">
+
+            <SidebarFooter className="relative overflow-hidden bg-charcoal px-3 pb-14 pt-3">
+              <div className="mb-3 h-px w-full bg-[#D6A46C]/20" />
+              <SidebarMenu className="relative z-10 gap-1">
                 <SidebarMenuItem>
                   <InstallAppButton variant="sidebar" />
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <ActiveLink href="/admin/settings">
-                    <Building2 className="h-4 w-4" />
+                    <Building2 />
                     <span>Empresa & Equipe</span>
                   </ActiveLink>
                 </SidebarMenuItem>
@@ -114,44 +127,75 @@ export default function AdminPanel({
                   <Button
                     onClick={handleSignOut}
                     variant="ghost"
-                    className="h-10 w-full justify-start rounded-lg px-3 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    className="h-10 w-full justify-start rounded-full px-4 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:text-champagne"
                   >
-                    <LogOut className="h-4 w-4" />
+                    <LogOut className="h-[18px] w-[18px]" />
                     <span>Sair</span>
                   </Button>
                 </SidebarMenuItem>
               </SidebarMenu>
+              <Image
+                src="/assets/decorations/sidebar-flourish.svg"
+                alt=""
+                width={240}
+                height={90}
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-0 left-0 w-full opacity-90"
+                unoptimized
+              />
             </SidebarFooter>
           </Sidebar>
+
           <SidebarInset className="bg-transparent">
-            <header className="sticky top-0 z-30 flex min-h-16 md:h-[72px] pt-safe items-center justify-between gap-2 border-b border-border bg-card/85 px-3 backdrop-blur-md sm:px-6 md:px-8">
+            <header
+              className={cn(
+                "sticky top-0 z-30 flex min-h-16 md:h-[72px] pt-safe items-center justify-between gap-2 px-3 sm:px-6 md:px-8",
+                isDashboard
+                  ? "bg-background/75 backdrop-blur-md border-b border-border/40"
+                  : "bg-background/85 backdrop-blur-md border-b border-border"
+              )}
+            >
               <div className="flex items-center gap-1.5 shrink-0">
-                <SidebarTrigger className="md:hidden" />
-                {pathname !== "/admin/dashboard" && (
+                <SidebarTrigger className="md:hidden text-foreground" />
+                {!isDashboard && (
                   <Button variant="ghost" size="icon" className="h-9 w-9" asChild>
                     <Link href="/admin/dashboard" aria-label="Voltar ao Dashboard">
-                      <House className="h-4 w-4" />
+                      <House className="h-4 w-4 text-foreground" />
                     </Link>
                   </Button>
                 )}
               </div>
-              <div className="flex-1 min-w-0 flex justify-center">
-                <DynamicHeader />
+
+              <div className="flex-1 min-w-0 flex justify-center md:justify-start md:pl-1">
+                {!isDashboard ? (
+                  <DynamicHeader />
+                ) : (
+                  <span className="font-headline text-base font-semibold text-foreground md:hidden">
+                    Doce Caixa
+                  </span>
+                )}
               </div>
-              <div className="flex items-center justify-end gap-2 shrink-0">
+
+              <div className="flex items-center justify-end gap-2.5 shrink-0">
                 <InstallAppButton variant="header" />
-                <Avatar className="h-9 w-9 border border-primary/25 bg-secondary text-secondary-foreground">
-                  <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-semibold">
-                    {user?.email ? user.email.charAt(0).toUpperCase() : <User className="h-4 w-4" />}
+                <Avatar className="h-10 w-10 border-2 border-champagne/40 bg-charcoal text-[#FFF5EF] shadow-sm">
+                  <AvatarFallback className="bg-charcoal text-[#FFF5EF] text-sm font-semibold">
+                    {user?.email ? (
+                      user.email.charAt(0).toUpperCase()
+                    ) : (
+                      <User className="h-4 w-4" />
+                    )}
                   </AvatarFallback>
                 </Avatar>
               </div>
             </header>
+
             <div className="flex min-w-0 w-full flex-1 flex-col page-reveal">
-              <div className="flex w-full min-w-0 flex-1 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-5 md:p-6 md:pb-8 lg:p-8">
+              <div className="flex w-full min-w-0 flex-1 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-5 md:p-6 md:pb-8 lg:px-8 lg:py-6">
                 <Suspense fallback={<Loading />}>{children}</Suspense>
               </div>
             </div>
+
             <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 pb-safe backdrop-blur-md md:hidden">
               <div className="grid grid-cols-5 gap-0.5 px-1.5 py-1.5">
                 {mobileNav.map((item) => {
@@ -166,7 +210,7 @@ export default function AdminPanel({
                       className={cn(
                         "tap-target flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors",
                         isActive
-                          ? "bg-secondary text-secondary-foreground"
+                          ? "bg-secondary text-primary"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >

@@ -62,6 +62,7 @@ import { cancelOrder, settleOrderPayment, updateOrderStatus } from "@/services";
 import type { Order, OrderStatus, Product } from "@/types";
 import { OrderReceipt } from "@/components/admin/order-receipt";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/design-system/empty-state";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -629,11 +630,14 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
               );
             })}
             {filteredOrders.length === 0 && (
-              <div className="h-24 rounded-lg border text-center text-sm text-muted-foreground flex items-center justify-center px-4">
-                {orders.length === 0
-                  ? "Nenhum pedido recebido ainda."
-                  : "Nenhum pedido encontrado para este filtro."}
-              </div>
+              <EmptyState
+                variant="orders"
+                title={
+                  orders.length === 0
+                    ? "Nenhum pedido em aberto no momento."
+                    : "Nenhum pedido encontrado para este filtro."
+                }
+              />
             )}
           </div>
 
@@ -756,10 +760,15 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
                 })}
                 {filteredOrders.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                      {orders.length === 0
-                        ? "Nenhum pedido recebido ainda."
-                        : "Nenhum pedido encontrado para este filtro."}
+                    <TableCell colSpan={5} className="p-4">
+                      <EmptyState
+                        variant="orders"
+                        title={
+                          orders.length === 0
+                            ? "Nenhum pedido em aberto no momento."
+                            : "Nenhum pedido encontrado para este filtro."
+                        }
+                      />
                     </TableCell>
                   </TableRow>
                 )}

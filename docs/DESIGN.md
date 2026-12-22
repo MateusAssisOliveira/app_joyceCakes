@@ -1,33 +1,38 @@
-# Design System — Doce Caixa (Atelier Patisserie)
+# Design System Oficial — Doce Caixa
 
-Direção visual oficial do **Doce Caixa**: confeitaria artesanal contemporânea com clareza operacional para uso diário no celular (PWA) e no computador.
+Sistema visual oficial baseado nas referências do **Doce Caixa**: sofisticado, delicado, acolhedor, organizado e comercialmente confiável.
 
-## 1. Paleta Base
+## 1. Paleta Oficial
 
-| Token | Hex | HSL | Uso |
-|---|---|---|---|
-| **Porcelana Quente** (`--background`) | `#F8F5F0` | `38 33% 96%` | Fundo geral das páginas (luminoso, descansa a visão) |
-| **Branco Creme** (`--card` / `--popover`) | `#FFFFFF` | `0 0% 100%` | Superfície de cards, tabelas e modais |
-| **Aveia Suave** (`--muted`) | `#F1ECE4` | `37 29% 92%` | Cabeçalhos discretos, fundos de abas inativas |
-| **Espresso** (`--foreground`) | `#1F1815` | `18 19% 10%` | Texto principal (contraste > 14:1) |
-| **Cacau Suave** (`--muted-foreground`) | `#6B5D54` | `23 12% 37%` | Legendas, rótulos e textos secundários (> 5.8:1) |
-| **Framboesa Velvet** (`--primary`) | `#B83B5E` | `343 52% 48%` | Ação principal, destaques da marca, botão ativo |
-| **Blush Suave** (`--secondary`) | `#F7E8EC` | `344 48% 94%` | Pills, destaques leves, fundo suave da marca |
-| **Borda Fina** (`--border`) | `#E5DDD2` | `35 24% 86%` | Linhas divisórias sutis de 1px |
-| **Sidebar Cacau Escuro** (`--sidebar-background`) | `#211916` | `16 19% 11%` | Navegação lateral no desktop |
-
-### Semânticos de Negócio
-- **Sucesso / Lucro / Pago (`--success`):** `#16794B` (`152 69% 28%`)
-- **Atenção / Pendente (`--warning`):** `#B45309` (`32 95% 37%`)
-- **Info / Sinal (`--info`):** `#1D5F8A` (`204 65% 33%`)
-- **Destrutivo / Cancelado (`--destructive`):** `#B42318` (`4 76% 40%`)
+| Token | HEX | Aplicação |
+|---|---|---|
+| Charcoal | `#211B1C` | Sidebar e avatar principal |
+| Champagne | `#D6A46C` | Logotipo, ícones da sidebar e detalhes premium |
+| Primary | `#C83E60` | Ações principais e item ativo |
+| Cream | `#FFF5EF` | Fundo geral |
+| Surface | `#FFFCFA` | Cards, inputs e superfícies |
+| Blush | `#F8DDE0` | Destaques suaves, ondas orgânicas e badges |
+| Text | `#302020` | Textos principais |
+| Success | `#D5EBDD` | Indicadores positivos (fundo pastel) |
+| Warning | `#FFE2C2` | Atenção (fundo pastel) |
+| Danger | `#D83F4D` | Situações críticas |
+| Muted | `#887A78` | Textos secundários |
 
 ## 2. Tipografia
-- **Display (`font-headline`):** **Fraunces** (serifa óptica suave — personalidade artesanal para marca `Doce Caixa` e títulos principais).
-- **UI & Dados (`font-sans`):** **Plus Jakarta Sans** (legível em telas pequenas e com `tabular-nums` em todos os valores monetários e quantidades).
 
-## 3. Elevação, Raios & Regras
-- **Declare elevação uma vez:** cards usam `border border-border` + sombra mínima (`shadow-xs`), sem sombras pesadas ou borda colorida em um único lado.
-- **Raios:** `12px` (`rounded-xl`) em cards e seções, `10px` (`rounded-lg`) em inputs e botões, `rounded-full` em badges e filtros.
-- **Hover seguro (`--accent`):** `--accent` é um tom creme/aveia suave (`#F4EDE4`) com texto Espresso, evitando flashes laranja/rosa em menus e botões `outline`/`ghost`.
-- **Acessibilidade e Toque:** contraste mínimo WCAG AA (4.5:1), alvos de toque mínimos de `44px` (`.tap-target`), respeito a `prefers-reduced-motion`, foco visível com `--ring`.
+- **Playfair Display** (`font-headline`): títulos principais, seções, `Resumo do Dia`, wordmark `Doce Caixa`.
+- **Inter** (`font-sans`): navegação, textos, formulários, botões, tabelas e valores financeiros (`tabular-nums`).
+
+## 3. Assets Próprios (`/public/assets/`)
+
+- `/brand/`: `doce-caixa-symbol.svg`, `doce-caixa-symbol-dark.svg`, `doce-caixa-logo.svg`, `doce-caixa-logo-dark.svg`
+- `/hero/`: `cupcake-hero.jpg`
+- `/ingredients/`: `granulado.jpg`, `chocolate-po.jpg`, `leite-condensado.jpg`, `creme-leite.jpg`, `morangos.jpg`, `chocolate.jpg`, `farinha.jpg`, `acucar.jpg`, `confeitos.jpg`, `embalagem.jpg`
+- `/decorations/`: `sidebar-flourish.svg`, `hero-flourish.svg`, `card-wave-blush.svg`
+- `/illustrations/`: `empty-orders.svg`, `empty-products.svg`, `empty-stock.svg`, `empty-finance.svg`, `empty-recipes.svg`
+
+## 4. Componentes Reutilizáveis
+
+- **`KpiCard`** (`src/components/design-system/kpi-card.tsx`): badge circular pastel, valor `tabular-nums`, ícone auxiliar opcional e onda sparkline decorativa (`rose`, `success`, `warning`, `lilac`).
+- **`EmptyState`** (`src/components/design-system/empty-state.tsx`): ilustrações próprias em traço fino rosa/champagne dentro de moldura pontilhada blush.
+- **`getIngredientImage`** (`src/lib/ingredient-assets.ts`): vincula automaticamente nomes reais de insumos às fotografias de estúdio em `/assets/ingredients/`.

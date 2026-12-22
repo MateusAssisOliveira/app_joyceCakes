@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { CakeSlice, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
 import {
   Card,
   CardHeader,
@@ -150,15 +151,24 @@ function LoginPageContent() {
   return (
     <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-background px-4 py-8">
       <div className="flex flex-col items-center gap-2 text-center mb-1">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-card">
-          <CakeSlice className="h-7 w-7" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal p-2 shadow-card ring-1 ring-champagne/35">
+          <Image
+            src="/assets/brand/doce-caixa-symbol.svg"
+            alt="Doce Caixa"
+            width={48}
+            height={48}
+            className="h-12 w-12"
+            priority
+            unoptimized
+          />
         </div>
-        <h1 className="font-headline text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
           Doce Caixa
         </h1>
         <p className="text-sm text-muted-foreground max-w-xs">
           Vendas, encomendas, estoque e caixa da sua confeitaria em um só lugar.
         </p>
+        <div className="mt-1 h-0.5 w-12 rounded-full bg-champagne" />
       </div>
 
       <Card className="w-full max-w-sm shadow-card">

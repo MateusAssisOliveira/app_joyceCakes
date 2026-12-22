@@ -31,6 +31,7 @@ import { Edit, Trash, Loader, ArchiveRestore } from "lucide-react";
 import { inactivateTechnicalSheet, reactivateTechnicalSheet } from "@/services";
 import type { TechnicalSheet } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { EmptyState } from "@/components/design-system/empty-state";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
 type RecipesListProps = {
@@ -180,8 +181,13 @@ export function RecipeList({ isLoading, recipes, onEditRecipe, onUpdate }: Recip
                       </Card>
                     </div>
                   ))}
-                   {filteredRecipes.length === 0 && (
-                      <p className="text-muted-foreground text-center col-span-full py-10">Nenhuma receita encontrada para os filtros aplicados.</p>
+                  {filteredRecipes.length === 0 && (
+                    <EmptyState
+                      variant="recipes"
+                      title="Nenhuma receita encontrada."
+                      description="Crie sua primeira ficha técnica para calcular o custo automático."
+                      className="col-span-full"
+                    />
                   )}
                 </div>
             )}
