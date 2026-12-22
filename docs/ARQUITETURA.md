@@ -119,3 +119,4 @@ Toda a operação segue **6 elos**:
 | **Fase 2 — Reestruturação de Páginas** | Dashboard real, unificação de Relatório em `/admin/inventory`, unificação de Margens/Simulador em `/admin/products`, remoção de `/admin/operations` e `/admin/calculator`, rename `/admin/tenants` → `/admin/settings` | **Concluída** |
 | **Fase 3 — Domínio & Custos Precisos** | `yield_quantity` + `yield_unit` estruturados em receitas, recálculo automático de custos, ação **Registrar Produção** e configurações **Iniciante × Profissional** (`tenants.settings`) | **Concluída** |
 | **Fase 4 — Qualidade & Validação** | Schemas Zod centralizados, separação visual Caixa Real × DRE no Financeiro | **Concluída** |
+| **Fase 5 — Encomendas, Agenda & PDV** | `delivery_date`, pagamento parcial/sinal (`paid_amount` + `partial`), resumo WhatsApp, busca e filtros no PDV, hardening de `rls_auto_enable` e índice FK | **Concluída** |

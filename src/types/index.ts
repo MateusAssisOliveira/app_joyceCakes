@@ -98,19 +98,21 @@ export type OrderItem = {
   costPrice?: number;
 };
 
-export type OrderPaymentStatus = "pending" | "paid" | "refunded";
+export type OrderPaymentStatus = "pending" | "partial" | "paid" | "refunded";
 
 export type Order = {
   id: string;
   tenantId?: string;
   orderNumber: string;
   createdAt: DateLike;
+  delivery_date?: DateLike | null;
   customerName?: string;
   date?: DateLike;
   userId: string;
   cashRegisterId?: string | null;
   paymentMethod: string;
   payment_status?: OrderPaymentStatus;
+  paid_amount?: number;
   notes?: string;
   total: number;
   totalCost: number;

@@ -119,12 +119,23 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
     const periodMovements = movements.filter((movement) => isInPeriod(movement.movementDate));
 
     const grossRevenue = activeOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-    const paidRevenue = activeOrders
-      .filter((o) => (o.payment_status ?? 'paid') === 'paid')
-      .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-    const pendingRevenue = activeOrders
-      .filter((o) => o.payment_status === 'pending')
-      .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    const paidRevenue = activeOrders.reduce((acc, o) => {
+      const total = Number(o.total) || 0;
+      const status = o.payment_status ?? 'paid';
+      if (status === 'paid') return acc + total;
+      if (status === 'partial') return acc + Math.min(total, Math.max(0, Number(o.paid_amount) || 0));
+      return acc;
+    }, 0);
+    const pendingRevenue = activeOrders.reduce((acc, o) => {
+      const total = Number(o.total) || 0;
+      const status = o.payment_status ?? 'paid';
+      if (status === 'pending') return acc + total;
+      if (status === 'partial') {
+        const paid = Math.min(total, Math.max(0, Number(o.paid_amount) || 0));
+        return acc + Math.max(0, total - paid);
+      }
+      return acc;
+    }, 0);
 
     const cmv = activeOrders.reduce((acc, o) => acc + (Number(o.totalCost) || 0), 0);
     const grossProfit = grossRevenue - cmv;

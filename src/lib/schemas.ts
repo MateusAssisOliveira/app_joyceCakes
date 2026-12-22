@@ -130,7 +130,21 @@ export const orderSchema = z.object({
   customerName: z.string().trim().min(1, "Informe o nome do cliente."),
   paymentMethod: z.string().trim().min(1, "Selecione a forma de pagamento."),
   notes: z.string().max(500, "As observações devem ter no máximo 500 caracteres.").optional().default(""),
+  deliveryDate: z.string().optional().default(""),
+  initialPayment: z
+    .number({ invalid_type_error: "Informe um valor válido para o sinal." })
+    .finite("Informe um valor válido para o sinal.")
+    .min(0, "O valor recebido agora não pode ser negativo.")
+    .optional(),
   items: z.array(orderItemSchema).min(1, "Adicione pelo menos um produto ao pedido."),
+});
+
+export const receivePaymentSchema = z.object({
+  amount: z
+    .number({ invalid_type_error: "Informe um valor válido." })
+    .finite("Informe um valor válido.")
+    .positive("Informe um valor maior que zero."),
+  paymentMethod: z.string().trim().min(1, "Selecione a forma de pagamento."),
 });
 
 export const productionSchema = z.object({

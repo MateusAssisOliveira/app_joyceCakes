@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Banknote,
+  CalendarClock,
   ClipboardList,
   DollarSign,
   Loader,
@@ -137,14 +138,23 @@ export default function DashboardPage() {
     const profitToday = revenueToday - costToday;
     const marginToday = revenueToday > 0 ? (profitToday / revenueToday) * 100 : 0;
 
-    const openOrders = orders.filter(
-      (o) =>
-        o.status === "Pendente" ||
-        o.status === "Em Preparo" ||
-        o.status === "Pronto para Retirada"
-    );
+    const openOrders = orders
+      .filter(
+        (o) =>
+          o.status === "Pendente" ||
+          o.status === "Em Preparo" ||
+          o.status === "Pronto para Retirada"
+      )
+      .sort((a, b) => {
+        const da = toDate(a.delivery_date)?.getTime() ?? Number.POSITIVE_INFINITY;
+        const db = toDate(b.delivery_date)?.getTime() ?? Number.POSITIVE_INFINITY;
+        if (da !== db) return da - db;
+        return (toDate(b.createdAt)?.getTime() ?? 0) - (toDate(a.createdAt)?.getTime() ?? 0);
+      });
     const pendingCashCount = orders.filter(
-      (o) => o.status !== "Cancelado" && o.payment_status === "pending"
+      (o) =>
+        o.status !== "Cancelado" &&
+        (o.payment_status === "pending" || o.payment_status === "partial")
     ).length;
 
     let cashBalance = 0;
@@ -374,36 +384,80 @@ export default function DashboardPage() {
                 Nenhum pedido em aberto no momento.
               </div>
             ) : (
-              metrics.openOrders.slice(0, 8).map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{order.customerName || "Cliente Balcão"}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {order.orderNumber} · {formatBRL(Number(order.total) || 0)}
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        order.status === "Pendente" && "bg-yellow-500/15 text-yellow-800 border-yellow-300",
-                        order.status === "Em Preparo" && "bg-amber-500/15 text-amber-800 border-amber-300",
-                        order.status === "Pronto para Retirada" && "bg-blue-500/15 text-blue-800 border-blue-300"
+              metrics.openOrders.slice(0, 8).map((order) => {
+                const deliveryDate = toDate(order.delivery_date);
+                const endToday = new Date(todayStart);
+                endToday.setHours(23, 59, 59, 999);
+                const isDeliveryToday = Boolean(
+                  deliveryDate && deliveryDate >= todayStart && deliveryDate <= endToday
+                );
+                const isDeliveryOverdue = Boolean(deliveryDate && deliveryDate < todayStart);
+
+                return (
+                  <div
+                    key={order.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{order.customerName || "Cliente Balcão"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {order.orderNumber} · {formatBRL(Number(order.total) || 0)}
+                      </p>
+                      {deliveryDate && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "mt-1 text-[10px] gap-1",
+                            isDeliveryOverdue
+                              ? "border-red-300 bg-red-50 text-red-700"
+                              : isDeliveryToday
+                                ? "border-amber-300 bg-amber-50 text-amber-800"
+                                : "border-border bg-muted/50 text-muted-foreground"
+                          )}
+                        >
+                          <CalendarClock className="h-3 w-3" />
+                          {isDeliveryOverdue
+                            ? `Atrasada · ${deliveryDate.toLocaleDateString("pt-BR")}`
+                            : isDeliveryToday
+                              ? `Entrega hoje · ${deliveryDate.toLocaleTimeString("pt-BR", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}`
+                              : `Entrega · ${deliveryDate.toLocaleDateString("pt-BR")} ${deliveryDate.toLocaleTimeString(
+                                  "pt-BR",
+                                  { hour: "2-digit", minute: "2-digit" }
+                                )}`}
+                        </Badge>
                       )}
-                    >
-                      {order.status}
-                    </Badge>
-                    {order.payment_status === "pending" && (
-                      <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 text-[10px]">
-                        Pendente no caixa
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          order.status === "Pendente" && "bg-yellow-500/15 text-yellow-800 border-yellow-300",
+                          order.status === "Em Preparo" && "bg-amber-500/15 text-amber-800 border-amber-300",
+                          order.status === "Pronto para Retirada" && "bg-blue-500/15 text-blue-800 border-blue-300"
+                        )}
+                      >
+                        {order.status}
                       </Badge>
-                    )}
+                      {(order.payment_status === "pending" || order.payment_status === "partial") && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px]",
+                            order.payment_status === "partial"
+                              ? "border-sky-300 bg-sky-50 text-sky-800"
+                              : "border-amber-300 bg-amber-50 text-amber-800"
+                          )}
+                        >
+                          {order.payment_status === "partial" ? "Sinal pago" : "Pendente no caixa"}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </CardContent>
         </Card>

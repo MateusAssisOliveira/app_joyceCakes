@@ -11,6 +11,8 @@ type NewOrderData = {
   total: number;
   items: OrderItem[];
   notes?: string;
+  deliveryDate?: string | null;
+  initialPayment?: number | null;
   allowUnknownProducts?: boolean;
 };
 
@@ -20,6 +22,8 @@ export type CreateOrderResult = {
   total: number;
   totalCost: number;
   payment_status: OrderPaymentStatus;
+  paid_amount: number;
+  delivery_date: string | null;
   cashRegisterId: string | null;
 };
 
@@ -34,6 +38,9 @@ export const addOrder = async (newOrderData: NewOrderData): Promise<CreateOrderR
     p_items: newOrderData.items,
     p_notes: newOrderData.notes ?? "",
     p_allow_unknown_products: newOrderData.allowUnknownProducts === true,
+    p_delivery_date: newOrderData.deliveryDate || null,
+    p_initial_payment:
+      typeof newOrderData.initialPayment === "number" ? newOrderData.initialPayment : null,
   });
 
   if (error) throw error;
@@ -60,7 +67,12 @@ export const updateOrder = async (
 export const cancelOrder = async (
   orderId: string,
   tenantId?: string
-): Promise<{ canceled?: boolean; already_canceled?: boolean; payment_status: OrderPaymentStatus }> => {
+): Promise<{
+  canceled?: boolean;
+  already_canceled?: boolean;
+  payment_status: OrderPaymentStatus;
+  refunded_amount?: number;
+}> => {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
   const client = getSupabaseBrowserClient();
 
@@ -70,14 +82,30 @@ export const cancelOrder = async (
   });
 
   if (error) throw error;
-  return data as { canceled?: boolean; already_canceled?: boolean; payment_status: OrderPaymentStatus };
+  return data as {
+    canceled?: boolean;
+    already_canceled?: boolean;
+    payment_status: OrderPaymentStatus;
+    refunded_amount?: number;
+  };
+};
+
+export type SettleOrderPaymentResult = {
+  settled: boolean;
+  cashRegisterId: string;
+  paymentMethod: string;
+  paid_now: number;
+  paid_amount: number;
+  remaining: number;
+  payment_status: OrderPaymentStatus;
 };
 
 export const settleOrderPayment = async (
   orderId: string,
   paymentMethod?: string,
-  tenantId?: string
-): Promise<{ settled: boolean; cashRegisterId: string; paymentMethod: string }> => {
+  tenantId?: string,
+  amount?: number
+): Promise<SettleOrderPaymentResult> => {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
   const client = getSupabaseBrowserClient();
 
@@ -85,10 +113,11 @@ export const settleOrderPayment = async (
     p_tenant_id: currentTenantId,
     p_order_id: orderId,
     p_payment_method: paymentMethod ?? null,
+    p_amount: typeof amount === "number" ? amount : null,
   });
 
   if (error) throw error;
-  return data as { settled: boolean; cashRegisterId: string; paymentMethod: string };
+  return data as SettleOrderPaymentResult;
 };
 
 export const updateOrderStatus = async (
