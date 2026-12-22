@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useCollection, useSupabaseStore } from '@/supabase/compat';
-import { collection, query } from '@/supabase/compat/SupabaseStore';
+import { useSupabaseCollection } from '@/supabase';
 import {
   Card,
   CardHeader,
@@ -32,7 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Supply } from "@/types";
 import { cn } from "@/lib/utils";
 import { format } from 'date-fns';
-import { getTenantCollectionPath } from "@/lib/tenant";
+import { toDate } from '@/lib/timestamp-utils';
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
 const PACKAGING_KEYWORDS = [
@@ -80,15 +79,12 @@ export function SuppliesReportClient() {
   const [viewMode, setViewMode] = useState<"active" | "archived" | "all">("all");
   const [typeFilter, setTypeFilter] = useState<'ingredient' | 'packaging' | 'all'>('all');
   
-  const SupabaseStore = useSupabaseStore();
   const { activeTenantId, isLoading: isTenantLoading } = useActiveTenant();
-  
-  const suppliesCollection = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "supplies")));
-  }, [SupabaseStore, activeTenantId]);
 
-  const { data: supplies, isLoading } = useCollection<Supply>(suppliesCollection);
+  const { data: supplies, isLoading } = useSupabaseCollection<Supply>("supplies", {
+    enabled: Boolean(activeTenantId),
+    filters: activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : [],
+  });
 
   const filteredSupplies = useMemo(() => {
     if (!supplies) return [];
@@ -115,14 +111,7 @@ export function SuppliesReportClient() {
 
   const showLoading = isTenantLoading || (isLoading && !supplies);
   
-  const getDate = (date: unknown): Date | null => {
-      if (!date) return null;
-      if (date instanceof Date) return date;
-      if (typeof date === "object" && date !== null && "toDate" in date) {
-        return (date as { toDate: () => Date }).toDate();
-      }
-      return null;
-  }
+  const getDate = (date: unknown): Date | null => toDate(date);
 
   return (
     <Card>

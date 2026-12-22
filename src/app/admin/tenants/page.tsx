@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, RefreshCw, Users, Building2 } from 'lucide-react';
-import { useSupabaseStore, useUser } from '@/supabase/compat';
+import { useCurrentUser } from '@/supabase';
 import { useActiveTenant } from '@/hooks/use-active-tenant';
 import {
   createTenant,
@@ -22,8 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function TenantsPage() {
-  const SupabaseStore = useSupabaseStore();
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
   const { toast } = useToast();
   const router = useRouter();
@@ -43,14 +42,14 @@ export default function TenantsPage() {
     if (!user) return;
     setIsLoadingTenants(true);
     try {
-      const nextTenants = await listUserTenants(SupabaseStore, user.uid);
+      const nextTenants = await listUserTenants(null, user.uid);
       setTenants(nextTenants);
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Erro ao carregar tenants', description: error.message });
     } finally {
       setIsLoadingTenants(false);
     }
-  }, [SupabaseStore, toast, user]);
+  }, [toast, user]);
 
   useEffect(() => {
     if (!user) return;
@@ -65,7 +64,7 @@ export default function TenantsPage() {
       }
       setIsLoadingMembers(true);
       try {
-        const list = await getTenantMembers(SupabaseStore, activeTenantId);
+        const list = await getTenantMembers(null, activeTenantId);
         setMembers(list);
       } catch (error: any) {
         toast({ variant: 'destructive', title: 'Erro ao carregar membros', description: error.message });
@@ -75,7 +74,7 @@ export default function TenantsPage() {
     };
 
     run();
-  }, [SupabaseStore, activeTenantId, toast]);
+  }, [activeTenantId, toast]);
 
   const handleCreateTenant = async () => {
     if (!user) return;
@@ -87,7 +86,7 @@ export default function TenantsPage() {
 
     setIsCreatingTenant(true);
     try {
-      await createTenant(SupabaseStore, user, normalizedName);
+      await createTenant(null, user, normalizedName);
       setNewTenantName('');
       await reloadTenants();
       toast({ title: 'Tenant criado', description: `"${normalizedName}" foi criado com sucesso.` });
@@ -102,7 +101,7 @@ export default function TenantsPage() {
   const handleSwitchTenant = async (tenantId: string) => {
     if (!user) return;
     try {
-      await switchActiveTenant(SupabaseStore, user.uid, tenantId);
+      await switchActiveTenant(null, user.uid, tenantId);
       toast({ title: 'Tenant ativo atualizado' });
       router.refresh();
     } catch (error: any) {
@@ -120,9 +119,9 @@ export default function TenantsPage() {
 
     setIsInviting(true);
     try {
-      await inviteTenantMemberByUid(SupabaseStore, activeTenantId, normalizedUserId, inviteRole);
+      await inviteTenantMemberByUid(null, activeTenantId, normalizedUserId, inviteRole);
       setInviteUserId('');
-      const list = await getTenantMembers(SupabaseStore, activeTenantId);
+      const list = await getTenantMembers(null, activeTenantId);
       setMembers(list);
       toast({ title: 'Membro adicionado', description: `UID ${normalizedUserId} agora faz parte do tenant.` });
     } catch (error: any) {

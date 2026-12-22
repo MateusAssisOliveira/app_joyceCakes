@@ -1,4 +1,4 @@
-﻿# JoyceCakes Documentation
+# JoyceCakes Documentation
 
 Documentação central do JoyceCakes.
 
@@ -21,12 +21,6 @@ Documentação central do JoyceCakes.
 - Estrutura do projeto: [`./architecture/project-structure.md`](./architecture/project-structure.md)
 - Tech stack: [`./architecture/tech-stack.md`](./architecture/tech-stack.md)
 - Design system: [`./architecture/design-system.md`](./architecture/design-system.md)
-
-## Deploy e sincronização
-
-- Setup do servidor de sync: [`./deployment/setup-sync-server.md`](./deployment/setup-sync-server.md)
-- Multi-máquinas: [`./deployment/multi-machine.md`](./deployment/multi-machine.md)
-- Manual único de transporte de dados: [`../docs/TRANSPORTE_DE_DADOS.md`](../docs/TRANSPORTE_DE_DADOS.md)
 
 ## Referência
 

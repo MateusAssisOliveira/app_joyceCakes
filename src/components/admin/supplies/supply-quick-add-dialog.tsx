@@ -24,7 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Loader, TrendingUp } from "lucide-react";
 import type { Supply } from "@/types";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/supabase/compat";
+import { useCurrentUser } from "@/supabase";
 import { updateSupply, getPriceHistory } from "@/services";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
@@ -79,7 +79,7 @@ export function SupplyQuickAddDialog({
   });
 
   const { toast } = useToast();
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
 
   useEffect(() => {

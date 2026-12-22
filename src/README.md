@@ -8,9 +8,8 @@ Cada pasta tem um propósito único. Para o mapa completo, veja **[docs/ESTRUTUR
 | **components/** | Componentes reutilizáveis (formulários, dialogs, tabelas, gráficos). Não define rotas. |
 | **services/** | Lógica de negócio e acesso a dados (pedidos, produtos, caixa, etc.). |
 | **types/** | Tipos TypeScript do projeto. |
-| **Supabase/** | Config e hooks do Supabase (auth, SupabaseStore). |
+| **supabase/** | Config e hooks nativos do Supabase (auth e queries realtime). |
 | **lib/** | Utilitários gerais. |
-| **data/** | Dados mock / em memória. |
 | **hooks/** | Hooks React reutilizáveis. |
 
 Regra: **rotas e “donos” da página** → `app/`. **Peças de UI reutilizáveis** → `components/`. **Regras e dados** → `services/`.

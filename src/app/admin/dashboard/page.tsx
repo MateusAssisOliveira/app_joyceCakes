@@ -57,7 +57,7 @@ export default function DashboardPage() {
           <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-primary/10 blur-2xl" />
           <CardTitle className="font-headline text-3xl tracking-tight">Resumo do Dia</CardTitle>
           <CardDescription className="max-w-2xl text-sm md:text-base">
-            Conectado com Supabase. Agora vamos migrar os módulos do Supabase para o banco SQL aos poucos (começando por Produtos).
+            Painel conectado ao Supabase. Acesse rapidamente vendas, estoque, produtos e financeiro.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
@@ -84,24 +84,24 @@ export default function DashboardPage() {
           Icon={PackageSearch}
         />
         <MetricPill
-          title="Vendas hoje"
-          value="—"
-          description="Vai aparecer quando migrarmos Orders para Supabase."
+          title="Vendas"
+          value="PDV"
+          description="Registre e acompanhe pedidos em Vendas."
           Icon={DollarSign}
         />
         <MetricPill
-          title="Estoque baixo"
-          value="—"
-          description="Vai aparecer quando migrarmos Supplies para Supabase."
+          title="Estoque"
+          value="Ativo"
+          description="Controle insumos e alertas em Estoque."
           Icon={ShoppingBag}
         />
       </div>
 
       <Card className="surface-card">
         <CardHeader>
-          <CardTitle>Próximo passo</CardTitle>
+          <CardTitle>Acesso rápido</CardTitle>
           <CardDescription>
-            Migrar o primeiro CRUD (Produtos) para Supabase para validar escrita/leitura com RLS.
+            Gerencie seu catálogo de produtos e controle seu estoque em tempo real.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">

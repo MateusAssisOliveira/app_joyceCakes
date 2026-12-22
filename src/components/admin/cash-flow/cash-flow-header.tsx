@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useUser } from '@/supabase/compat';
+import { useCurrentUser } from '@/supabase';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +35,7 @@ export function CashFlowHeader({ register, finalBalance }: CashFlowHeaderProps) 
   const [isClosing, setIsClosing] = useState(false);
   const [countedBalanceInput, setCountedBalanceInput] = useState(finalBalance.toFixed(2));
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
   const { toast } = useToast();
 

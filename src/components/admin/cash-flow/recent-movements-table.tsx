@@ -14,6 +14,7 @@ import type { FinancialMovement } from '@/types';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toDate } from '@/lib/timestamp-utils';
 
 type RecentMovementsTableProps = {
   movements: FinancialMovement[];
@@ -22,15 +23,7 @@ type RecentMovementsTableProps = {
 export function RecentMovementsTable({ movements }: RecentMovementsTableProps) {
 
   const getMovementDate = (movement: FinancialMovement): Date => {
-    const date = movement.movementDate;
-    if (date instanceof Date) {
-      return date;
-    }
-    // Fallback para Timestamps para dados antigos, embora o hook já converta.
-    if (date && typeof (date as any).toDate === 'function') {
-      return (date as any).toDate();
-    }
-    return new Date(); // Retorna data atual como fallback final
+    return toDate(movement.movementDate) ?? new Date();
   }
 
 

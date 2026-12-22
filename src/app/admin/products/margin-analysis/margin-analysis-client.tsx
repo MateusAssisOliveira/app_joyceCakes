@@ -1,25 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
-import { useSupabaseStore, useCollection } from "@/supabase/compat";
-import { collection, query } from "@/supabase/compat/SupabaseStore";
+import { useSupabaseCollection } from "@/supabase";
 import type { Product } from "@/types";
 import { Loader } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { MarginAnalysis } from "@/components/admin/products/margin-analysis";
-import { getTenantCollectionPath } from "@/lib/tenant";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
 export function MarginAnalysisClient() {
-  const SupabaseStore = useSupabaseStore();
   const { activeTenantId } = useActiveTenant();
 
-  const productsQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "products")));
-  }, [SupabaseStore, activeTenantId]);
-
-  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+  const { data: products, isLoading } = useSupabaseCollection<Product>("products", {
+    enabled: Boolean(activeTenantId),
+    filters: activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : [],
+  });
 
   if (isLoading) {
     return (

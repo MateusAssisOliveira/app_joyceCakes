@@ -3,25 +3,18 @@
 
 import { Suspense } from 'react';
 import { CalculatorClient } from "./calculator-client";
-import { useCollection, useSupabaseStore } from '@/supabase/compat';
-import { collection, query } from '@/supabase/compat/SupabaseStore';
+import { useSupabaseCollection } from '@/supabase';
 import type { Supply } from '@/types';
 import { Loader } from 'lucide-react';
-import { useMemo } from 'react';
-import { getTenantCollectionPath } from '@/lib/tenant';
 import { useActiveTenant } from '@/hooks/use-active-tenant';
 
-// Este componente agora busca os dados no cliente
 function SuppliesDataLoader() {
-  const SupabaseStore = useSupabaseStore();
   const { activeTenantId } = useActiveTenant();
-  
-  const suppliesQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "supplies")));
-  }, [SupabaseStore, activeTenantId]);
 
-  const { data: supplies, isLoading, error } = useCollection<Supply>(suppliesQuery);
+  const { data: supplies, isLoading, error } = useSupabaseCollection<Supply>("supplies", {
+    enabled: Boolean(activeTenantId),
+    filters: activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : [],
+  });
 
   if (isLoading) {
     return (

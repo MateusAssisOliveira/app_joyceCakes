@@ -1,5 +1,3 @@
-import { getAuth } from "@/supabase/compat/auth";
-
 export type TenantScopedCollection =
   | "products"
   | "supplies"
@@ -12,11 +10,16 @@ export const resolveTenantId = (tenantId?: string | null): string | null => {
   const normalized = tenantId?.trim();
   if (normalized) return normalized;
 
-  try {
-    return getAuth().currentUser?.uid ?? null;
-  } catch {
-    return null;
+  if (typeof window !== "undefined") {
+    try {
+      const stored = window.localStorage.getItem("activeTenantId")?.trim();
+      return stored || null;
+    } catch {
+      return null;
+    }
   }
+
+  return null;
 };
 
 export const resolveTenantIdOrThrow = (tenantId?: string | null): string => {
@@ -31,9 +34,3 @@ export const getTenantCollectionPath = (
   tenantId: string,
   collectionName: TenantScopedCollection
 ): string => `tenants/${tenantId}/${collectionName}`;
-
-export const getSupplyPriceHistoryPath = (tenantId: string, supplyId: string): string =>
-  `tenants/${tenantId}/supplies/${supplyId}/price_history`;
-
-export const getTenantMemberPath = (tenantId: string, userId: string): string =>
-  `tenants/${tenantId}/members/${userId}`;

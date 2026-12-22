@@ -41,7 +41,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/supabase/compat";
+import { useCurrentUser } from "@/supabase";
 import { NewOrderDialog } from "@/components/admin/orders/new-order-dialog";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
@@ -64,7 +64,7 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const { toast } = useToast();
   
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
 
   const [orders, setOrders] = useState<Order[]>([]);

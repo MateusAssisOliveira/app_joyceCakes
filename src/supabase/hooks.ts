@@ -161,10 +161,10 @@ export function useSupabaseCollection<T = any>(
     limit: limit ?? null,
     select: select ?? "*",
   });
-  const stableOptions = useMemo<CollectionOptions>(
-    () => ({ enabled, filters, orderBy, limit, select }),
-    [enabled, filters, limit, orderBy, select]
-  );
+  const stableOptions = useMemo<CollectionOptions>(() => {
+    const parsed = JSON.parse(optionsKey) as Omit<CollectionOptions, "enabled">;
+    return { enabled, ...parsed };
+  }, [enabled, optionsKey]);
 
   const [data, setData] = useState<T[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(enabled);
@@ -217,10 +217,19 @@ export function useSupabaseDocument<T = any>(
     idColumn: idColumn ?? "id",
     select: select ?? "*",
   });
-  const stableOptions = useMemo<DocumentOptions>(
-    () => ({ enabled, filters, idColumn, select }),
-    [enabled, filters, idColumn, select]
-  );
+  const stableOptions = useMemo<DocumentOptions>(() => {
+    const parsed = JSON.parse(optionsKey) as {
+      filters?: SupabaseFilter[];
+      idColumn?: string;
+      select?: string;
+    };
+    return {
+      enabled,
+      filters: parsed.filters,
+      idColumn: parsed.idColumn,
+      select: parsed.select,
+    };
+  }, [enabled, optionsKey]);
 
   const [data, setData] = useState<T | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(enabled);

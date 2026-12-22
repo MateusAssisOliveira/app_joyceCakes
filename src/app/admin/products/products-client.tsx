@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { useSupabaseStore, useCollection } from '@/supabase/compat';
+import { useSupabaseCollection } from '@/supabase';
 import {
   Card,
   CardHeader,
@@ -46,7 +46,6 @@ import { Input } from "@/components/ui/input";
 import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, BarChart3, FileSpreadsheet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { inactivateProduct, reactivateProduct } from "@/services";
-import { getTenantCollectionPath } from "@/lib/tenant";
 import type { Product, TechnicalSheet, Supply } from "@/types";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 import { useToast } from "@/hooks/use-toast";
@@ -54,7 +53,6 @@ import { cn } from "@/lib/utils";
 import { ProductForm } from "@/components/admin/products/product-form";
 import { ProductImportExportDialog } from "@/components/admin/products/product-import-export-dialog";
 import Link from "next/link";
-import { collection, query } from '@/supabase/compat/SupabaseStore';
 
 
 export function ProductsClient() {
@@ -67,26 +65,27 @@ export function ProductsClient() {
   const [importExportOpen, setImportExportOpen] = useState(false);
   const { toast } = useToast();
 
-  const SupabaseStore = useSupabaseStore();
   const { activeTenantId } = useActiveTenant();
-  
-  const productsQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "products")));
-  }, [SupabaseStore, activeTenantId]);
-  const { data: products, isLoading: areProductsLoading } = useCollection<Product>(productsQuery);
 
-  const suppliesQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "supplies")));
-  }, [SupabaseStore, activeTenantId]);
-  const { data: supplies, isLoading: areSuppliesLoading } = useCollection<Supply>(suppliesQuery);
+  const tenantFilter = useMemo(
+    () => (activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : []),
+    [activeTenantId]
+  );
 
-  const sheetsQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "technical_sheets")));
-  }, [SupabaseStore, activeTenantId]);
-  const { data: technicalSheets, isLoading: areSheetsLoading } = useCollection<TechnicalSheet>(sheetsQuery);
+  const { data: products, isLoading: areProductsLoading } = useSupabaseCollection<Product>("products", {
+    enabled: Boolean(activeTenantId),
+    filters: tenantFilter,
+  });
+
+  const { data: supplies, isLoading: areSuppliesLoading } = useSupabaseCollection<Supply>("supplies", {
+    enabled: Boolean(activeTenantId),
+    filters: tenantFilter,
+  });
+
+  const { data: technicalSheets, isLoading: areSheetsLoading } = useSupabaseCollection<TechnicalSheet>("technical_sheets", {
+    enabled: Boolean(activeTenantId),
+    filters: tenantFilter,
+  });
 
   const isLoading = areProductsLoading || areSuppliesLoading || areSheetsLoading;
 
@@ -127,11 +126,11 @@ export function ProductsClient() {
   }
   
   const handleConfirmAction = useCallback(async () => {
-    if (!selectedProduct || !SupabaseStore) return;
+    if (!selectedProduct) return;
 
-    const actionPromise = viewMode === 'active' 
-        ? inactivateProduct(SupabaseStore, selectedProduct.id, activeTenantId || undefined) 
-        : reactivateProduct(SupabaseStore, selectedProduct.id, activeTenantId || undefined);
+    const actionPromise = viewMode === 'active'
+        ? inactivateProduct(null, selectedProduct.id, activeTenantId || undefined)
+        : reactivateProduct(null, selectedProduct.id, activeTenantId || undefined);
 
     try {
         await actionPromise;
@@ -141,7 +140,7 @@ export function ProductsClient() {
     } catch (error: any) {
         toast({ variant: "destructive", title: "Erro", description: error.message });
     }
-  }, [selectedProduct, SupabaseStore, viewMode, toast, activeTenantId]);
+  }, [selectedProduct, viewMode, toast, activeTenantId]);
 
   return (
     <div className="w-full h-full flex flex-col">

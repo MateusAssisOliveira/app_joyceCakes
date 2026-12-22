@@ -25,7 +25,6 @@ import type { InventoryMovement, Supply } from "@/types";
 import { getInventoryMovements, updateSupply } from "@/services";
 import { InventoryMovementsTable } from "@/components/admin/supplies/inventory-movements-table";
 import { useToast } from "@/hooks/use-toast";
-import { useSupabaseStore } from "@/supabase/compat";
 import { splitSupplyStockForUX } from "@/lib/supply-stock-ux";
 import { cn } from "@/lib/utils";
 
@@ -80,7 +79,6 @@ function EditFichaTab({
   });
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
-  const SupabaseStore = useSupabaseStore();
 
   useEffect(() => {
     const s = splitSupplyStockForUX(supply);
@@ -96,12 +94,12 @@ function EditFichaTab({
       toast({ variant: "destructive", title: "Nome obrigatório" });
       return;
     }
-    if (!tenantId || !SupabaseStore) return;
+    if (!tenantId) return;
     const minStock = Math.max(0, Math.round(parseHumanQty(minStr)));
     setBusy(true);
     try {
       await updateSupply(
-        SupabaseStore,
+        null,
         supply.id,
         {
           name: name.trim(),

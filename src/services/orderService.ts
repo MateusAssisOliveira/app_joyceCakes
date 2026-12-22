@@ -3,8 +3,6 @@ import { stockQuantityLabel } from "@/lib/stock-units";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { serializeObject } from "./utils";
 import { getProducts } from "./productService";
-import { errorEmitter } from "@/supabase/compat/error-emitter";
-import { SupabaseStorePermissionError } from "@/supabase/compat/errors";
 import { resolveTenantIdOrThrow } from "@/lib/tenant";
 
 type ProcessPolicy = {
@@ -464,13 +462,7 @@ export const updateOrderStatus = async (
     .eq("id", orderId);
 
   if (error) {
-    const permissionError = new SupabaseStorePermissionError({
-      path: `orders/${orderId}`,
-      operation: "update",
-      requestResourceData: { status },
-    });
-    errorEmitter.emit("permission-error", permissionError);
-    throw permissionError;
+    throw error;
   }
 };
 

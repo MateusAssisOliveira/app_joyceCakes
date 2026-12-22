@@ -176,7 +176,6 @@ export type UserProfile = {
   role?: TenantRole;
   activeTenantId?: string | null;
   activeCashRegisterId?: string | null;
-  legacyMigrationV1Done?: boolean;
 };
 
 export type CartItem = {

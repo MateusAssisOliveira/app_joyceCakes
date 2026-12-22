@@ -1,17 +1,17 @@
-# JoyceCakes - Guia Completo do Usu·rio
+# JoyceCakes - Guia Completo do Usu√°rio
 
 Este README agora funciona como manual de uso do sistema.
 
-## 1. O que È o JoyceCakes
+## 1. O que √© o JoyceCakes
 
-O JoyceCakes È um sistema de gest„o para confeitaria com foco em operaÁ„o di·ria:
+O JoyceCakes √© um sistema de gest√£o para confeitaria com foco em opera√ß√£o di√°ria:
 
 - vendas (PDV)
 - controle de estoque (ingredientes e embalagens)
-- receitas/fichas tÈcnicas
+- receitas/fichas t√©cnicas
 - produtos finais e margem de lucro
 - fluxo de caixa
-- sincronizaÁ„o entre m·quinas
+- sincroniza√ß√£o entre m√°quinas
 
 ## 2. Acesso ao sistema
 
@@ -21,12 +21,12 @@ A tela inicial mostra o card de login com:
 
 - campo `Email` (preenchido automaticamente)
 - campo `Senha` (preenchido automaticamente)
-- bot„o `Entrar`
+- bot√£o `Entrar`
 
-AÁ„o do bot„o `Entrar`:
+A√ß√£o do bot√£o `Entrar`:
 
 - autentica no Supabase com usuario de teste
-- se o usu·rio n„o existir, cria automaticamente
+- se o usu√°rio n√£o existir, cria automaticamente
 - redireciona para `/admin/dashboard`
 
 ## 2.2 Barra lateral do painel (`/admin/*`)
@@ -43,43 +43,42 @@ Mais ferramentas:
 
 - `Produtos`
 - `Calculadora`
-- `OperaÁıes`
+- `Opera√ß√µes`
 
 Outros controles:
 
-- bot„o casa (Ìcone): volta para dashboard
-- bot„o `Sair do Painel`: encerra a sess„o
-- badge de sincronizaÁ„o (quando aplic·vel): mostra estados de sync
+- bot√£o casa (√≠cone): volta para dashboard
+- bot√£o `Sair do Painel`: encerra a sess√£o
 
-## 3. Fluxo recomendado de uso di·rio
+## 3. Fluxo recomendado de uso di√°rio
 
 1. Abrir caixa em `Financeiro`.
-2. Conferir alertas em `Dashboard` e `OperaÁıes`.
+2. Conferir alertas em `Dashboard` e `Opera√ß√µes`.
 3. Repor estoque em `Estoque`.
 4. Registrar vendas em `Vendas`.
-5. Acompanhar margem em `Produtos` e `An·lise de Margens`.
+5. Acompanhar margem em `Produtos` e `An√°lise de Margens`.
 6. Fechar caixa no final do dia.
 
-## 4. P·gina por p·gina (com botıes e aÁıes)
+## 4. P√°gina por p√°gina (com bot√µes e a√ß√µes)
 
 ## 4.1 Dashboard (`/admin/dashboard`)
 
 Objetivo:
 
-- vis„o r·pida de vendas do dia, lucro, pedidos pendentes e itens com estoque baixo
+- vis√£o r√°pida de vendas do dia, lucro, pedidos pendentes e itens com estoque baixo
 
-Botıes:
+Bot√µes:
 
 - `Ir para Vendas`: abre `/admin/orders`
 - `Ver Estoque`: abre `/admin/inventory`
 - `Abrir Vendas`: atalho para lista de pedidos
 - `Abrir Estoque`: atalho para itens a repor
 
-AÁıes na tela:
+A√ß√µes na tela:
 
-- cards mostram mÈtricas do dia
-- lista `Pedidos para resolver agora` destaca pendÍncias
-- lista `Estoque para repor` destaca itens no mÌnimo/abaixo
+- cards mostram m√©tricas do dia
+- lista `Pedidos para resolver agora` destaca pend√™ncias
+- lista `Estoque para repor` destaca itens no m√≠nimo/abaixo
 
 ## 4.2 Receitas (`/admin/recipes`)
 
@@ -92,31 +91,31 @@ Abas:
 
 Objetivo:
 
-- criar ficha tÈcnica base para usar em produtos
+- criar ficha t√©cnica base para usar em produtos
 
 Campos principais:
 
 - `Nome da Receita`
-- `Breve DescriÁ„o`
+- `Breve Descri√ß√£o`
 - `Modo de Preparo`
 - `Rendimento Final da Receita`
 - `Fator de Perda da Receita (%)`
 
-SeÁ„o `Ingredientes DisponÌveis`:
+Se√ß√£o `Ingredientes Dispon√≠veis`:
 
 - busca `Buscar ingrediente...`
-- bot„o/Ìcone `Adicionar` em cada insumo
-- paginaÁ„o `Anterior` e `PrÛximo`
+- bot√£o/√≠cone `Adicionar` em cada insumo
+- pagina√ß√£o `Anterior` e `Pr√≥ximo`
 
-SeÁ„o `Ingredientes da Receita`:
+Se√ß√£o `Ingredientes da Receita`:
 
 - ajuste de quantidade por item
-- bot„o de remover (Ìcone lixeira)
+- bot√£o de remover (√≠cone lixeira)
 
-RodapÈ:
+Rodap√©:
 
-- bot„o `Limpar Formul·rio`: limpa todos os campos
-- bot„o `Salvar Receita`: grava a ficha tÈcnica
+- bot√£o `Limpar Formul√°rio`: limpa todos os campos
+- bot√£o `Salvar Receita`: grava a ficha t√©cnica
 
 ### 4.2.2 Aba Gerenciar Receitas
 
@@ -124,19 +123,19 @@ Objetivo:
 
 - consultar, editar, arquivar e reativar receitas
 
-Botıes:
+Bot√µes:
 
-- `Editar`: abre ediÁ„o da receita selecionada
+- `Editar`: abre edi√ß√£o da receita selecionada
 - `Arquivar` ou `Reativar`: altera disponibilidade da receita
 
 Filtros:
 
 - seletor `Ver Ativas` / `Ver Arquivadas`
 
-AÁıes:
+A√ß√µes:
 
 - clique em um card para selecionar a receita
-- confirmaÁ„o obrigatÛria para arquivar/reativar
+- confirma√ß√£o obrigat√≥ria para arquivar/reativar
 
 ## 4.3 Estoque (`/admin/inventory`)
 
@@ -144,13 +143,13 @@ Objetivo:
 
 - gerenciar todos os insumos (ingredientes e embalagens)
 
-Barra de aÁıes:
+Barra de a√ß√µes:
 
-- bot„o `Novo Item`: abre cadastro completo
-- bot„o `AÁıes`:
+- bot√£o `Novo Item`: abre cadastro completo
+- bot√£o `A√ß√µes`:
   - `Repor Estoque`
   - `Arquivar` ou `Reativar`
-- bot„o `Consultas`:
+- bot√£o `Consultas`:
   - `Importar via CSV`
   - `Exportar para Excel (CSV)`
 
@@ -163,70 +162,70 @@ Filtros:
 Tabela:
 
 - clique simples: seleciona item
-- duplo clique: abre reposiÁ„o r·pida (ediÁ„o operacional)
-- ordenaÁ„o por cabeÁalho (quando disponÌvel)
+- duplo clique: abre reposi√ß√£o r√°pida (edi√ß√£o operacional)
+- ordena√ß√£o por cabe√ßalho (quando dispon√≠vel)
 
-RodapÈ:
+Rodap√©:
 
-- bot„o `Ver RelatÛrio Completo`: abre `/admin/supplies/report`
+- bot√£o `Ver Relat√≥rio Completo`: abre `/admin/supplies/report`
 
 ### 4.3.1 Cadastro completo de item (modal `Adicionar Novo Item`/`Editar Item`)
 
 Campos:
 
-- nome, categoria, tipo, estoque atual, estoque mÌnimo, unidade
+- nome, categoria, tipo, estoque atual, estoque m√≠nimo, unidade
 - custo da compra por pacote (custo total + unidades)
-- custo por unidade (autom·tico quando pacote È informado)
+- custo por unidade (autom√°tico quando pacote √© informado)
 - fornecedor, SKU, data da compra, validade
 
 Financeiro:
 
 - checkbox `Registrar esta compra no Fluxo de Caixa`
 - se marcado, habilita:
-  - `MÈtodo de Pagamento`
+  - `M√©todo de Pagamento`
   - valor da despesa (preenchido automaticamente)
 
-Botıes:
+Bot√µes:
 
 - `Cancelar`
 - `Salvar`
 
-### 4.3.2 ReposiÁ„o r·pida (modal `Repor Estoque`)
+### 4.3.2 Reposi√ß√£o r√°pida (modal `Repor Estoque`)
 
 Campos:
 
 - `Quantidade a adicionar`
 - `Novo custo`
-- exibiÁ„o de ˙ltimo custo e variaÁ„o de preÁo
+- exibi√ß√£o de √∫ltimo custo e varia√ß√£o de pre√ßo
 
 Financeiro:
 
 - checkbox `Registrar custo no Fluxo de Caixa`
-- mÈtodo de pagamento
+- m√©todo de pagamento
 - custo total calculado
 
-Botıes:
+Bot√µes:
 
 - `Cancelar`
 - `Confirmar`
 
-### 4.3.3 ImportaÁ„o CSV
+### 4.3.3 Importa√ß√£o CSV
 
 Passo 1:
 
-- bot„o `Baixar Modelo (.csv)`
+- bot√£o `Baixar Modelo (.csv)`
 
 Passo 2:
 
 - campo de arquivo para CSV
-- bot„o `Importar Arquivo`
-- bot„o `Cancelar`
+- bot√£o `Importar Arquivo`
+- bot√£o `Cancelar`
 
-## 4.4 RelatÛrio de Estoque (`/admin/supplies/report`)
+## 4.4 Relat√≥rio de Estoque (`/admin/supplies/report`)
 
 Objetivo:
 
-- vis„o analÌtica com filtros detalhados
+- vis√£o anal√≠tica com filtros detalhados
 
 Filtros:
 
@@ -234,18 +233,18 @@ Filtros:
 - tipo: `Todos os Tipos`, `Ingredientes`, `Embalagens`
 - status: `Todos os Status`, `Ver Ativos`, `Ver Arquivados`
 
-AÁıes:
+A√ß√µes:
 
-- atualizaÁ„o autom·tica conforme filtros
-- exibe estoque, custo, fornecedor, ˙ltima compra e status
+- atualiza√ß√£o autom√°tica conforme filtros
+- exibe estoque, custo, fornecedor, √∫ltima compra e status
 
 ## 4.5 Vendas / PDV (`/admin/orders`)
 
 Objetivo:
 
-- criar pedidos e acompanhar status da produÁ„o/entrega
+- criar pedidos e acompanhar status da produ√ß√£o/entrega
 
-Bot„o principal:
+Bot√£o principal:
 
 - `Novo Pedido`
 
@@ -257,12 +256,12 @@ Etapas:
 2. `Cliente`
 3. `Confirmar`
 
-Botıes e aÁıes:
+Bot√µes e a√ß√µes:
 
 - `+` no produto: adiciona item
 - `-` e `+` no item: ajusta quantidade
 - lixeira: remove item
-- `Proximo`: avanÁa etapa
+- `Proximo`: avan√ßa etapa
 - `Voltar`: retorna etapa
 - `Cancelar`: fecha sem salvar
 - `Finalizar Pedido`: cria pedido
@@ -271,11 +270,11 @@ Campos importantes:
 
 - busca `Buscar produto...`
 - `Nome do Cliente`
-- `MÈtodo de Pagamento`
+- `M√©todo de Pagamento`
 
 ### 4.5.2 Lista de pedidos
 
-AÁıes por pedido:
+A√ß√µes por pedido:
 
 - seletor de `Status`: altera entre
   - `Pendente`
@@ -283,90 +282,90 @@ AÁıes por pedido:
   - `Pronto para Retirada`
   - `Entregue`
   - `Cancelado`
-- bot„o `Editar`
-- bot„o `Detalhes`
+- bot√£o `Editar`
+- bot√£o `Detalhes`
 
 No modal de detalhes:
 
-- bot„o `Fechar`
-- bot„o `Imprimir`
+- bot√£o `Fechar`
+- bot√£o `Imprimir`
 
-## 4.6 EdiÁ„o de pedido (`/admin/orders/edit?id=...`)
+## 4.6 Edi√ß√£o de pedido (`/admin/orders/edit?id=...`)
 
 Objetivo:
 
 - alterar itens e quantidades do pedido
 
-AÁıes:
+A√ß√µes:
 
 - trocar produto via seletor
 - alterar quantidade
 - remover item
-- bot„o `Adicionar item`
-- bot„o `Salvar alteraÁıes`
+- bot√£o `Adicionar item`
+- bot√£o `Salvar altera√ß√µes`
 
 Importante:
 
-- esta tela altera conte˙do e total do pedido
-- n„o altera status nem fechamento de caixa
+- esta tela altera conte√∫do e total do pedido
+- n√£o altera status nem fechamento de caixa
 
 ## 4.7 Financeiro (`/admin/cash-flow`)
 
 ## 4.7.1 Abertura de caixa
 
-Se n„o houver caixa aberto, aparece modal obrigatÛrio:
+Se n√£o houver caixa aberto, aparece modal obrigat√≥rio:
 
 - campo `Valor Inicial (Troco)`
-- bot„o `Abrir Caixa`
+- bot√£o `Abrir Caixa`
 
 ## 4.7.2 Caixa aberto
 
-Botıes:
+Bot√µes:
 
-- `Nova MovimentaÁ„o`
+- `Nova Movimenta√ß√£o`
 - `Fechar Caixa`
 
-### Nova MovimentaÁ„o
+### Nova Movimenta√ß√£o
 
 Abas:
 
 - `Entrada`
-- `SaÌda`
+- `Sa√≠da`
 
 Campos:
 
 - (entrada) `Buscar Produto (Opcional)`
 - `Valor`
-- `MÈtodo`
-- `DescriÁ„o`
+- `M√©todo`
+- `Descri√ß√£o`
 - `Categoria`
 
-Botıes:
+Bot√µes:
 
 - `Cancelar`
 - `Registrar`
 
 ### Fechamento de caixa
 
-- bot„o `Fechar Caixa`
-- confirmaÁ„o `Confirmar Fechamento`
+- bot√£o `Fechar Caixa`
+- confirma√ß√£o `Confirmar Fechamento`
 - ao confirmar, registra saldo final calculado
 
-Tabela de movimentaÁıes:
+Tabela de movimenta√ß√µes:
 
-- mostra descriÁ„o, categoria, mÈtodo, data e valor
+- mostra descri√ß√£o, categoria, m√©todo, data e valor
 - valores positivos/negativos por tipo
 
 ## 4.8 Produtos (`/admin/products`)
 
 Objetivo:
 
-- montar e manter cat·logo de produtos finais
+- montar e manter cat√°logo de produtos finais
 
-Barra de aÁıes:
+Barra de a√ß√µes:
 
 - `Adicionar`
-- `An·lise de Margens`
+- `An√°lise de Margens`
 - `Editar`
 - `Arquivar` ou `Reativar`
 
@@ -380,24 +379,24 @@ Tabela/cards:
 - clique para selecionar
 - duplo clique para editar
 
-### 4.8.1 Formul·rio de produto (montagem)
+### 4.8.1 Formul√°rio de produto (montagem)
 
-SeÁıes:
+Se√ß√µes:
 
-- dados do produto (nome, categoria, descriÁ„o)
-- componentes disponÌveis (insumos e receitas base)
+- dados do produto (nome, categoria, descri√ß√£o)
+- componentes dispon√≠veis (insumos e receitas base)
 - componentes do produto (quantidades e custos)
-- custos operacionais (tempo, m„o de obra, custo fixo)
-- c·lculo de markup, lucro, margem e preÁo de venda
+- custos operacionais (tempo, m√£o de obra, custo fixo)
+- c√°lculo de markup, lucro, margem e pre√ßo de venda
 
-Botıes principais:
+Bot√µes principais:
 
 - `Adicionar` componente
-- paginaÁ„o `Anterior` / `PrÛximo`
+- pagina√ß√£o `Anterior` / `Pr√≥ximo`
 - remover componente (lixeira)
-- `Salvar Produto` ou `Salvar AlteraÁıes`
+- `Salvar Produto` ou `Salvar Altera√ß√µes`
 
-## 4.9 An·lise de Margens (`/admin/products/margin-analysis`)
+## 4.9 An√°lise de Margens (`/admin/products/margin-analysis`)
 
 Objetivo:
 
@@ -405,15 +404,15 @@ Objetivo:
 
 O que a tela mostra:
 
-- margem mÈdia geral
+- margem m√©dia geral
 - quantidade de produtos com margem alta e baixa
-- alerta quando h· margem baixa
-- gr·fico top 10 de margem
-- tabela detalhada com preÁo, custo, lucro/unidade e status
+- alerta quando h√° margem baixa
+- gr√°fico top 10 de margem
+- tabela detalhada com pre√ßo, custo, lucro/unidade e status
 
 Filtros:
 
-- seletor de categoria (`Todas Categorias` e categorias especÌficas)
+- seletor de categoria (`Todas Categorias` e categorias espec√≠ficas)
 
 ## 4.10 Calculadora (`/admin/calculator`)
 
@@ -421,12 +420,12 @@ Objetivo:
 
 - montar item personalizado com base em insumos e gerar pedido
 
-AÁıes:
+A√ß√µes:
 
 - buscar insumos
 - adicionar/remover insumos
 - definir quantidade de cada item
-- definir `MÈtodo de Pagamento`
+- definir `M√©todo de Pagamento`
 - definir `Markup (%)`
 
 Resultado:
@@ -434,91 +433,75 @@ Resultado:
 - custo total
 - lucro previsto
 - margem final
-- preÁo final de venda
+- pre√ßo final de venda
 
-Bot„o final:
+Bot√£o final:
 
 - `Salvar como Pedido Personalizado`
 
-## 4.11 OperaÁıes (`/admin/operations`)
+## 4.11 Opera√ß√µes (`/admin/operations`)
 
 Objetivo:
 
-- painel de decis„o r·pida para operaÁ„o e sa˙de tÈcnica
+- painel de decis√£o r√°pida para opera√ß√£o e sa√∫de t√©cnica
 
 Cards principais:
 
 - `O que comprar hoje`
 - `Prioridades agora`
-- `Simular preÁo e margem`
-- `SincronizaÁ„o entre dispositivos`
-- `Sa˙de tÈcnica`
+- `Simular pre√ßo e margem`
+- `Sincroniza√ß√£o entre dispositivos`
+- `Sa√∫de t√©cnica`
 - `Fechamento do dia`
 
-Botıes ˙teis:
+Bot√µes √∫teis:
 
-- `Gerar aÁ„o no estoque`
+- `Gerar a√ß√£o no estoque`
 - `Abrir estoque` / `Ver auditoria` / `Ir para pedidos`
-- `Abrir an·lise completa`
-- `Atualizar diagnÛstico`
+- `Abrir an√°lise completa`
+- `Atualizar diagn√≥stico`
 
 ## 5. Estados e indicadores importantes
 
 ## 5.1 Status de pedido
 
 - `Pendente`: pedido recebido
-- `Em Preparo`: em produÁ„o
+- `Em Preparo`: em produ√ß√£o
 - `Pronto para Retirada`: pronto para entrega/retirada
-- `Entregue`: concluÌdo
-- `Cancelado`: encerrado sem conclus„o
+- `Entregue`: conclu√≠do
+- `Cancelado`: encerrado sem conclus√£o
 
-## 5.2 Sync badge (cabeÁalho)
+## 6. Boas pr√°ticas de opera√ß√£o
 
-Pode exibir:
-
-- `Sincronizando`
-- `Com DivergÍncia`
-- `Offline/Erro`
-
-Se nada crÌtico estiver acontecendo, o badge fica oculto.
-
-## 6. Boas pr·ticas de operaÁ„o
-
-- abra o caixa antes de registrar movimentaÁıes
-- mantenha estoque mÌnimo configurado em todos os itens crÌticos
-- use reposiÁ„o r·pida para compras recorrentes
+- abra o caixa antes de registrar movimenta√ß√µes
+- mantenha estoque m√≠nimo configurado em todos os itens cr√≠ticos
+- use reposi√ß√£o r√°pida para compras recorrentes
 - registre despesas no caixa ao repor estoque
-- revise margem de produtos com frequÍncia
-- faÁa reconciliaÁ„o/sync e backup periÛdico
+- revise margem de produtos com frequ√™ncia
 
 ## 7. Problemas comuns
 
-- N„o consigo salvar pedido: verifique se h· itens e cliente informado.
-- N„o aparece item no PDV: confirme se o produto est· ativo.
-- Estoque n„o atualiza: confira sincronizaÁ„o e permissıes.
-- DivergÍncia no sync: abra `OperaÁıes` e revise auditoria recente.
+- N√£o consigo salvar pedido: verifique se h√° itens e cliente informado.
+- N√£o aparece item no PDV: confirme se o produto est√° ativo.
+- Estoque n√£o atualiza: confira sua conex√£o e permiss√µes.
 
-## 8. Links r·pidos
+## 8. Links r√°pidos
 
 - Dashboard: `/admin/dashboard`
 - Receitas: `/admin/recipes`
 - Estoque: `/admin/inventory`
-- RelatÛrio de estoque: `/admin/supplies/report`
+- Relat√≥rio de estoque: `/admin/supplies/report`
 - Vendas: `/admin/orders`
 - Financeiro: `/admin/cash-flow`
 - Produtos: `/admin/products`
-- An·lise de margens: `/admin/products/margin-analysis`
+- An√°lise de margens: `/admin/products/margin-analysis`
 - Calculadora: `/admin/calculator`
-- OperaÁıes: `/admin/operations`
+- Opera√ß√µes: `/admin/operations`
 
-## 9. DocumentaÁ„o complementar
+## 9. Documenta√ß√£o complementar
 
-- Õndice de docs: [`docs/README.md`](docs/README.md)
-- Manual de transporte de dados: [`docs/TRANSPORTE_DE_DADOS.md`](docs/TRANSPORTE_DE_DADOS.md)
-- Setup do sync server: [`docs/deployment/setup-sync-server.md`](docs/deployment/setup-sync-server.md)
-- Guia multi-m·quinas: [`docs/deployment/multi-machine.md`](docs/deployment/multi-machine.md)
-- Changelog: [`docs/reference/changelog.md`](docs/reference/changelog.md)
+- √çndice de docs: [`docs/README.md`](docs/README.md)
 
 ---
 
-⁄ltima atualizaÁ„o: 18/02/2026
+√öltima atualiza√ß√£o: 18/02/2026

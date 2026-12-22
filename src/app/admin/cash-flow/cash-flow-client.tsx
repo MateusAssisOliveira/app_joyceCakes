@@ -2,9 +2,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useUser, useDoc, useSupabaseStore, useCollection } from '@/supabase/compat';
-import { doc, collection, query } from '@/supabase/compat/SupabaseStore';
-import type { CashRegister, FinancialMovement, UserProfile, Product } from '@/types';
+import { useCurrentUser, useSupabaseCollection, useSupabaseDocument } from '@/supabase';
+import type { CashRegister, FinancialMovement, Product } from '@/types';
 import { OpenCashRegisterDialog } from '@/components/admin/cash-flow/open-cash-register-dialog';
 import { AddMovementDialog } from '@/components/admin/cash-flow/add-movement-dialog';
 import { CashFlowHeader } from '@/components/admin/cash-flow/cash-flow-header';
@@ -12,47 +11,60 @@ import { CashFlowMetrics } from '@/components/admin/cash-flow/cash-flow-metrics'
 import { RecentMovementsTable } from '@/components/admin/cash-flow/recent-movements-table';
 import { Loader } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { getTenantCollectionPath } from '@/lib/tenant';
+import { useActiveTenant } from '@/hooks/use-active-tenant';
+
+type ProfileRow = {
+  user_id: string;
+  active_tenant_id: string | null;
+  active_cash_register_id: string | null;
+};
 
 export function CashFlowClient() {
-  const SupabaseStore = useSupabaseStore();
-  const { user } = useUser(); // O layout já protege, então user não será nulo aqui.
+  const { user } = useCurrentUser();
+  const { activeTenantId } = useActiveTenant();
 
-  // 1. Busca o documento de perfil do usuário para obter o ID do caixa ativo
-  const userProfileRef = useMemo(() => {
-    if (!SupabaseStore || !user?.uid) return null;
-    return doc(SupabaseStore, `users/${user.uid}`);
-  }, [SupabaseStore, user]);
-  
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-  const tenantId = userProfile?.activeTenantId || user?.uid || null;
+  const { data: userProfile, isLoading: isProfileLoading } = useSupabaseDocument<ProfileRow>(
+    'profiles',
+    user?.id,
+    {
+      idColumn: 'user_id',
+      enabled: Boolean(user?.id),
+    }
+  );
+  const tenantId = userProfile?.active_tenant_id || activeTenantId || null;
+  const activeCashRegisterId = userProfile?.active_cash_register_id || null;
 
-  // 2. Com o ID obtido, faz um 'get' direto no documento do caixa ativo
-  const activeCashRegisterRef = useMemo(() => {
-    if (!SupabaseStore || !tenantId || !userProfile?.activeCashRegisterId) return null;
-    return doc(SupabaseStore, getTenantCollectionPath(tenantId, "cash_registers"), userProfile.activeCashRegisterId);
-  }, [SupabaseStore, tenantId, userProfile]);
+  const { data: activeCashRegister, isLoading: isRegisterLoading } = useSupabaseDocument<CashRegister>(
+    'cash_registers',
+    activeCashRegisterId,
+    {
+      enabled: Boolean(tenantId && activeCashRegisterId),
+      filters: tenantId ? [{ column: 'tenantId', value: tenantId }] : [],
+    }
+  );
 
-  const { data: activeCashRegister, isLoading: isRegisterLoading } = useDoc<CashRegister>(activeCashRegisterRef);
-  
-  // 3. Busca as movimentações do caixa ativo
-  const movementsQuery = useMemo(() => {
-    if (!SupabaseStore || !tenantId || !activeCashRegister) return null;
-    return collection(
-      SupabaseStore,
-      `${getTenantCollectionPath(tenantId, "cash_registers")}/${activeCashRegister.id}/financial_movements`
-    );
-  }, [SupabaseStore, tenantId, activeCashRegister]);
+  const { data: movements, isLoading: areMovementsLoading } = useSupabaseCollection<FinancialMovement>(
+    'financial_movements',
+    {
+      enabled: Boolean(tenantId && activeCashRegister?.id),
+      filters:
+        tenantId && activeCashRegister?.id
+          ? [
+              { column: 'tenantId', value: tenantId },
+              { column: 'cashRegisterId', value: activeCashRegister.id },
+            ]
+          : [],
+      orderBy: { column: 'movementDate', ascending: false },
+    }
+  );
 
-  const { data: movements, isLoading: areMovementsLoading } = useCollection<FinancialMovement>(movementsQuery);
-  
-  // 4. Busca os produtos para o diálogo de nova movimentação
-  const productsQuery = useMemo(() => {
-    if (!SupabaseStore || !tenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(tenantId, "products")));
-  }, [SupabaseStore, tenantId]);
-  
-  const { data: products, isLoading: areProductsLoading } = useCollection<Product>(productsQuery);
+  const { data: products, isLoading: areProductsLoading } = useSupabaseCollection<Product>(
+    'products',
+    {
+      enabled: Boolean(tenantId),
+      filters: tenantId ? [{ column: 'tenantId', value: tenantId }] : [],
+    }
+  );
   
   const metrics = useMemo(() => {
     if (!activeCashRegister || !movements) {

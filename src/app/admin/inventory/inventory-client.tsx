@@ -4,7 +4,7 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useUser, useSupabaseStore, useCollection } from "@/supabase/compat";
+import { useCurrentUser, useSupabaseCollection } from "@/supabase";
 import { inactivateSupply, reactivateSupply, addSupply, getInventoryMovements } from "@/services";
 import {
   Card,
@@ -47,9 +47,7 @@ import { SupplyTable } from "@/components/admin/supplies/supply-table";
 import { SupplyDetailSheet } from "@/components/admin/supplies/supply-detail-sheet";
 import { SupplyAdjustmentDialog } from "@/components/admin/supplies/supply-adjustment-dialog";
 import { InventoryMovementsTable } from "@/components/admin/supplies/inventory-movements-table";
-import { collection, query } from "@/supabase/compat/SupabaseStore";
 import Papa from "papaparse";
-import { getTenantCollectionPath } from "@/lib/tenant";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
 type SortKey = keyof Supply | "";
@@ -109,16 +107,13 @@ export function InventoryClient() {
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
-  const SupabaseStore = useSupabaseStore();
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { activeTenantId } = useActiveTenant();
 
-  const suppliesQuery = useMemo(() => {
-    if (!SupabaseStore || !activeTenantId) return null;
-    return query(collection(SupabaseStore, getTenantCollectionPath(activeTenantId, "supplies")));
-  }, [SupabaseStore, activeTenantId]);
-
-  const { data: allSupplies, isLoading } = useCollection<Supply>(suppliesQuery);
+  const { data: allSupplies, isLoading } = useSupabaseCollection<Supply>("supplies", {
+    enabled: Boolean(activeTenantId),
+    filters: activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : [],
+  });
 
   const detailSupply = useMemo(
     () => (detailSupplyId ? allSupplies?.find((s) => s.id === detailSupplyId) ?? null : null),
@@ -240,7 +235,7 @@ export function InventoryClient() {
     formData: Omit<Supply, "id" | "createdAt" | "isActive">,
     financialData: { shouldRegister: boolean; paymentMethod: string; description: string; amount: number }
   ) => {
-    if (!SupabaseStore || !user) return;
+    if (!user) return;
     if (!activeTenantId) {
       const message = "Tenant ativo nao identificado. Recarregue a pagina ou entre novamente.";
       toast({ variant: "destructive", title: "Erro ao salvar", description: message });
@@ -252,7 +247,7 @@ export function InventoryClient() {
 
     try {
       await addSupply(
-        SupabaseStore,
+        null,
         dataToSave,
         { ...financialData, userId: user.uid, tenantId: activeTenantId },
         activeTenantId
@@ -270,14 +265,14 @@ export function InventoryClient() {
   };
 
   const handleConfirmArchive = useCallback(async () => {
-    if (!supplyPendingArchive || !SupabaseStore) return;
+    if (!supplyPendingArchive) return;
 
     try {
       if (viewMode === "active") {
-        await inactivateSupply(SupabaseStore, supplyPendingArchive.id, activeTenantId || undefined);
+        await inactivateSupply(null, supplyPendingArchive.id, activeTenantId || undefined);
         toast({ title: "Insumo arquivado" });
       } else {
-        await reactivateSupply(SupabaseStore, supplyPendingArchive.id, activeTenantId || undefined);
+        await reactivateSupply(null, supplyPendingArchive.id, activeTenantId || undefined);
         toast({ title: "Insumo reativado" });
       }
       setArchiveConfirmOpen(false);
@@ -287,7 +282,7 @@ export function InventoryClient() {
       const msg = error instanceof Error ? error.message : "Erro";
       toast({ variant: "destructive", title: "Erro", description: msg });
     }
-  }, [supplyPendingArchive, SupabaseStore, viewMode, toast, activeTenantId]);
+  }, [supplyPendingArchive, viewMode, toast, activeTenantId]);
 
   const onImportSuccess = async () => {
     setIsImportDialogOpen(false);
