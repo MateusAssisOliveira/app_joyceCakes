@@ -26,6 +26,7 @@ import { PlusCircle, Trash2, Search, BookMarked, Loader, Info, ChevronsUpDown } 
 import { addTechnicalSheet } from "@/services";
 import type { Supply, TechnicalSheet, TechnicalSheetComponent } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { getZodErrorMessage, recipeSchema } from "@/lib/schemas";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 import {
@@ -260,34 +261,43 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
   };
 
   const handleSaveSheet = async () => {
-    if (!sheetName.trim()) {
-      toast({ variant: "destructive", title: "Nome da receita invalido" });
-      return;
-    }
-    if (components.length === 0) {
-      toast({ variant: "destructive", title: "Receita vazia", description: "Adicione ingredientes a receita." });
-      return;
-    }
-    if (parsedYieldAmount <= 0 || !yieldUnit.trim()) {
-      toast({ variant: "destructive", title: "Rendimento obrigatorio" });
+    const hasLossFactor = lossFactorInput.trim().length > 0;
+    const rawLossFactor = hasLossFactor
+      ? parseFloat(lossFactorInput.replace(",", "."))
+      : undefined;
+
+    const parsed = recipeSchema.safeParse({
+      name: sheetName,
+      description,
+      steps,
+      components,
+      yield_quantity: parsedYieldAmount,
+      yield_unit: yieldUnit,
+      lossFactor: rawLossFactor,
+    });
+    if (!parsed.success) {
+      toast({
+        variant: "destructive",
+        title: "Dados inválidos",
+        description: getZodErrorMessage(parsed.error),
+      });
       return;
     }
 
-    const formattedYield = `${parsedYieldAmount.toString().replace(".", ",")} ${yieldUnit.trim()}`;
-    const hasLossFactor = lossFactorInput.trim().length > 0;
+    const formattedYield = `${parsed.data.yield_quantity.toString().replace(".", ",")} ${parsed.data.yield_unit}`;
 
     setIsProcessing(true);
     try {
       const sheetData: Omit<TechnicalSheet, "id" | "createdAt" | "isActive"> = {
-        name: sheetName,
-        description,
+        name: parsed.data.name,
+        description: parsed.data.description,
         type: "base",
-        components,
-        steps,
+        components: parsed.data.components,
+        steps: parsed.data.steps,
         yield: formattedYield,
-        yield_quantity: parsedYieldAmount,
-        yield_unit: yieldUnit,
-        lossFactor: hasLossFactor ? parsedLossFactor : undefined,
+        yield_quantity: parsed.data.yield_quantity,
+        yield_unit: parsed.data.yield_unit,
+        lossFactor: parsed.data.lossFactor,
         totalCost,
         suggestedPrice: 0,
       };

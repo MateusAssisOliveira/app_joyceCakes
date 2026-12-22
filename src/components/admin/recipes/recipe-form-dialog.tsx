@@ -32,6 +32,7 @@ import { Loader, PlusCircle, Search, Trash2 } from "lucide-react";
 import { updateTechnicalSheet } from "@/services";
 import type { Supply, TechnicalSheet, TechnicalSheetComponent } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { getZodErrorMessage, recipeSchema } from "@/lib/schemas";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
 type RecipeFormDialogProps = {
@@ -240,33 +241,50 @@ export function RecipeFormDialog({
   }, [components, getCost, formData.lossFactor]);
 
   const handleUpdateRecipe = async () => {
-    if (!recipe || !formData.name) return;
-    if (components.length === 0) {
-      toast({ variant: "destructive", title: "Receita vazia", description: "Adicione ingredientes a receita." });
+    if (!recipe) return;
+
+    const parsedYield = parseNumericInput(yieldQuantityInput);
+    const parsed = recipeSchema.safeParse({
+      name: formData.name || "",
+      description: formData.description || "",
+      steps: formData.steps || "",
+      components,
+      yield_quantity: parsedYield,
+      yield_unit: yieldUnit,
+      lossFactor:
+        typeof formData.lossFactor === "number" && Number.isFinite(formData.lossFactor)
+          ? formData.lossFactor
+          : undefined,
+    });
+    if (!parsed.success) {
+      toast({
+        variant: "destructive",
+        title: "Dados inválidos",
+        description: getZodErrorMessage(parsed.error),
+      });
       return;
     }
 
     setIsProcessing(true);
     try {
-      const parsedYield = parseNumericInput(yieldQuantityInput);
-      const formattedYield = parsedYield > 0 ? `${parsedYield.toString().replace(".", ",")} ${yieldUnit}` : formData.yield || "";
+      const formattedYield = `${parsed.data.yield_quantity.toString().replace(".", ",")} ${parsed.data.yield_unit}`;
       const dataToUpdate: Partial<Omit<TechnicalSheet, "id" | "createdAt" | "isActive">> = {
-        name: formData.name,
-        description: formData.description,
+        name: parsed.data.name,
+        description: parsed.data.description,
         type: "base",
-        components: components,
-        steps: formData.steps,
+        components: parsed.data.components,
+        steps: parsed.data.steps,
         yield: formattedYield,
-        yield_quantity: parsedYield > 0 ? parsedYield : null,
-        yield_unit: yieldUnit,
-        lossFactor: formData.lossFactor,
+        yield_quantity: parsed.data.yield_quantity,
+        yield_unit: parsed.data.yield_unit,
+        lossFactor: parsed.data.lossFactor,
         totalCost: totalCost,
         suggestedPrice: 0,
       };
 
       await updateTechnicalSheet(recipe.id, dataToUpdate, activeTenantId || undefined);
 
-      toast({ title: "Receita Atualizada!", description: `"${formData.name}" foi atualizada.` });
+      toast({ title: "Receita Atualizada!", description: `"${parsed.data.name}" foi atualizada.` });
       onSaveSuccess();
     } catch (e: any) {
       toast({ variant: "destructive", title: "Erro ao Atualizar", description: e.message });

@@ -27,6 +27,7 @@ import { PlusCircle, Trash2, Search, Loader, Save, Info, ChevronLeft, ChevronRig
 import { addProduct, updateProduct } from "@/services";
 import type { Supply, TechnicalSheet, TechnicalSheetComponent, Product } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { getZodErrorMessage, productSchema } from "@/lib/schemas";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
@@ -292,17 +293,9 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
   }, [suggestedPrice, totalCost]);
 
   const handleSaveProduct = async () => {
-    if (!productName.trim()) {
-        toast({ variant: "destructive", title: "Nome do Produto Inválido" });
-        return;
-    }
-     if (pricingMode === "markup" && markup < 0) {
-        toast({ variant: "destructive", title: "Markup Inválido", description: "O markup não pode ser negativo." });
-        return;
-    }
-    if (pricingMode === "price" && manualPrice < 0) {
-        toast({ variant: "destructive", title: "Preço Inválido", description: "O preço final não pode ser negativo." });
-        return;
+    if (pricingMode === "markup" && markup < 0) {
+      toast({ variant: "destructive", title: "Markup Inválido", description: "O markup não pode ser negativo." });
+      return;
     }
 
     const displayStored = mergeProductDisplayFields(stockUnitType, stockScale, stockUnitLabel);
@@ -319,11 +312,25 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
       displayStored,
       stockUnitType
     );
-    if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+
+    const parsed = productSchema.safeParse({
+      name: productName,
+      description,
+      category,
+      price: suggestedPrice,
+      costPrice: totalCost,
+      stock_quantity,
+      unit_type: stockUnitType,
+      track_stock: trackStock,
+      preparationTime,
+      laborCost,
+      fixedCost,
+    });
+    if (!parsed.success) {
       toast({
         variant: "destructive",
-        title: "Quantidade de estoque inválida",
-        description: "Informe um número válido e não negativo.",
+        title: "Dados inválidos",
+        description: getZodErrorMessage(parsed.error),
       });
       return;
     }
@@ -331,28 +338,28 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
     setIsProcessing(true);
     try {
       const productData = {
-        name: productName,
-        description,
-        category,
-        price: suggestedPrice,
-        costPrice: totalCost,
+        name: parsed.data.name,
+        description: parsed.data.description,
+        category: parsed.data.category,
+        price: parsed.data.price,
+        costPrice: parsed.data.costPrice,
         components,
-        preparationTime,
-        laborCost,
-        fixedCost,
+        preparationTime: parsed.data.preparationTime,
+        laborCost: parsed.data.laborCost,
+        fixedCost: parsed.data.fixedCost,
         imageUrlId: product?.imageUrlId || "product-desserts-1",
-        stock_quantity,
-        unit_type: stockUnitType,
+        stock_quantity: parsed.data.stock_quantity,
+        unit_type: parsed.data.unit_type,
         display_unit: displayStored,
-        track_stock: trackStock,
+        track_stock: parsed.data.track_stock,
       };
 
       if (product && product.id) {
         await updateProduct(product.id, productData, activeTenantId || undefined);
-        toast({ title: "Produto Atualizado!", description: `"${productName}" foi atualizado.` });
+        toast({ title: "Produto Atualizado!", description: `"${parsed.data.name}" foi atualizado.` });
       } else {
         await addProduct(productData, activeTenantId || undefined);
-        toast({ title: "Produto Adicionado!", description: `"${productName}" foi adicionado ao catálogo.` });
+        toast({ title: "Produto Adicionado!", description: `"${parsed.data.name}" foi adicionado ao catálogo.` });
       }
       
       onSaveSuccess();

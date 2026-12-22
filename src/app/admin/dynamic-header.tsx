@@ -18,7 +18,7 @@ const pageConfig: Record<string, { title: string; description: string }> = {
   },
   "/admin/cash-flow": {
     title: "Financeiro",
-    description: "Acompanhe entradas, saídas e o saldo real do caixa.",
+    description: "Acompanhe o caixa do dia e o resultado financeiro (DRE) do período.",
   },
   "/admin/inventory": {
     title: "Estoque",

@@ -25,6 +25,7 @@ import { PlusCircle, Trash2, Search, Loader, Minus } from 'lucide-react';
 import { addOrder } from '@/services';
 import type { Product, OrderItem } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { getZodErrorMessage, orderSchema } from '@/lib/schemas';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
@@ -141,19 +142,17 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
 
   const handleCreateOrder = async () => {
     if (!user) return;
-    if (newOrderItems.length === 0) {
+    const parsed = orderSchema.safeParse({
+      customerName,
+      paymentMethod,
+      notes,
+      items: newOrderItems,
+    });
+    if (!parsed.success) {
       toast({
         variant: 'destructive',
-        title: 'Pedido vazio',
-        description: 'Adicione produtos para criar um pedido.',
-      });
-      return;
-    }
-    if (!customerName.trim()) {
-      toast({
-        variant: 'destructive',
-        title: 'Cliente nao identificado',
-        description: 'Preencha o nome do cliente.',
+        title: 'Dados inválidos',
+        description: getZodErrorMessage(parsed.error),
       });
       return;
     }
@@ -163,11 +162,11 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
       const result = await addOrder({
         userId: user.uid,
         tenantId,
-        customerName,
-        paymentMethod,
+        customerName: parsed.data.customerName,
+        paymentMethod: parsed.data.paymentMethod,
         total: newOrderTotal,
-        items: newOrderItems,
-        notes,
+        items: parsed.data.items,
+        notes: parsed.data.notes,
       });
 
       toast({

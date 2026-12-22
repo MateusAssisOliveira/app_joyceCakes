@@ -28,6 +28,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useActiveTenant } from '@/hooks/use-active-tenant';
+import { financialMovementSchema, getZodErrorMessage } from '@/lib/schemas';
 
 type AddMovementDialogProps = {
   cashRegister: CashRegister;
@@ -69,23 +70,34 @@ export function AddMovementDialog({ cashRegister, products }: AddMovementDialogP
   };
 
   const handleAddMovement = async () => {
-    if (amount <= 0 || !description || !category) {
-      toast({ variant: 'destructive', title: 'Campos inválidos', description: 'Preencha valor, descrição e categoria.' });
+    const parsed = financialMovementSchema.safeParse({
+      type,
+      amount,
+      description,
+      category,
+      paymentMethod,
+    });
+    if (!parsed.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Dados inválidos',
+        description: getZodErrorMessage(parsed.error),
+      });
       return;
     }
 
     setIsProcessing(true);
     try {
       await addFinancialMovement(cashRegister, {
-        type,
-        amount,
-        description,
-        category,
-        paymentMethod,
+        type: parsed.data.type,
+        amount: parsed.data.amount,
+        description: parsed.data.description,
+        category: parsed.data.category,
+        paymentMethod: parsed.data.paymentMethod,
       }, activeTenantId || undefined);
       toast({
         title: 'Movimentação Registrada!',
-        description: `${type === 'income' ? 'Entrada' : 'Saída'} de ${amount.toLocaleString('pt-BR', {
+        description: `${parsed.data.type === 'income' ? 'Entrada' : 'Saída'} de ${parsed.data.amount.toLocaleString('pt-BR', {
           style: 'currency',
           currency: 'BRL',
         })} registrada com sucesso.`,

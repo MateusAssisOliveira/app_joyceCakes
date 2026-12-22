@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Loader, Info } from "lucide-react";
 import type { Supply } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { getZodErrorMessage, supplySchema } from "@/lib/schemas";
 import { type SupplyContentUnit } from "@/lib/supply-stock-ux";
 import {
   Tooltip,
@@ -90,22 +91,34 @@ export function SupplyFormDialog({ isOpen, onClose, onSave, defaultType }: Suppl
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name?.trim()) {
-      toast({ variant: "destructive", title: "Nome obrigatório" });
+    const parsedMinStock = parseHumanQty(minStockInput);
+    const parsed = supplySchema.safeParse({
+      name: formData.name,
+      brand: formData.brand,
+      category: formData.category.trim() || "Geral",
+      type: formData.type,
+      unit: unitForDb(contentUnit),
+      minStock: parsedMinStock,
+    });
+    if (!parsed.success) {
+      toast({
+        variant: "destructive",
+        title: "Dados inválidos",
+        description: getZodErrorMessage(parsed.error),
+      });
       return;
     }
 
-    const minStock = Math.max(0, Math.round(parseHumanQty(minStockInput)));
-    const u = unitForDb(contentUnit);
+    const minStock = Math.round(parsed.data.minStock);
 
     const finalData: Omit<Supply, "id" | "createdAt" | "isActive"> = {
-      name: formData.name.trim(),
-      brand: formData.brand.trim() || "",
-      category: formData.category.trim() || "Geral",
-      type: formData.type,
+      name: parsed.data.name,
+      brand: parsed.data.brand,
+      category: parsed.data.category || "Geral",
+      type: parsed.data.type,
       stock: 0,
       minStock,
-      unit: u,
+      unit: parsed.data.unit,
       costPerUnit: 0,
       purchaseFormat: "unidade",
       packageCost: undefined,
