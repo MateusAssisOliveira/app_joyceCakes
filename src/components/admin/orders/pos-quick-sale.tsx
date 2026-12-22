@@ -363,7 +363,7 @@ export function PosQuickSale({
 
       <div className="rounded-xl bg-muted/60 p-3 flex items-center justify-between">
         <span className="text-sm font-medium text-muted-foreground">Total ({cartCount})</span>
-        <span className="text-xl font-bold">{formatBRL(cartTotal)}</span>
+        <span className="text-xl font-bold tabular-nums">{formatBRL(cartTotal)}</span>
       </div>
 
       <Button
@@ -484,10 +484,10 @@ export function PosQuickSale({
                     disabled={isOutOfStock}
                     onClick={() => handleAddProduct(product)}
                     className={cn(
-                      "relative flex min-h-[112px] flex-col justify-between rounded-2xl border bg-card p-3 text-left shadow-sm transition-all active:scale-[0.98]",
+                      "relative flex min-h-[112px] flex-col justify-between rounded-xl border bg-card p-3 text-left shadow-xs transition-all duration-150 active:scale-[0.98]",
                       qtyInCart > 0
-                        ? "border-primary bg-primary/5 ring-2 ring-primary/30"
-                        : "hover:border-primary/40 hover:bg-accent/20",
+                        ? "border-primary bg-secondary/40 ring-1 ring-primary/40"
+                        : "hover:border-primary/40 hover:shadow-sm",
                       isOutOfStock && "cursor-not-allowed opacity-50"
                     )}
                   >
@@ -509,7 +509,7 @@ export function PosQuickSale({
                     </div>
 
                     <div className="mt-3 flex items-end justify-between gap-2">
-                      <span className="text-base font-bold text-primary">
+                      <span className="text-base font-bold text-primary tabular-nums">
                         {formatBRL(product.price)}
                       </span>
                       {product.track_stock && (

@@ -121,3 +121,4 @@ Toda a operação segue **6 elos**:
 | **Fase 4 — Qualidade & Validação** | Schemas Zod centralizados, separação visual Caixa Real × DRE no Financeiro | **Concluída** |
 | **Fase 5 — Encomendas, Agenda & PDV** | `delivery_date`, pagamento parcial/sinal (`paid_amount` + `partial`), resumo WhatsApp, busca e filtros no PDV, hardening de `rls_auto_enable` e índice FK | **Concluída** |
 | **Fase 6 — PWA (App Mobile & PC), Responsividade & Modo POS** | Manifest + ícones instaláveis (Android/iOS/Desktop), Service Worker + página offline, botão Instalar App, polimento mobile e **Modo POS Rápido** touch-first | **Concluída** |
+| **Fase 7 — Identidade Visual Atelier Patisserie** | Nova paleta (Porcelana Quente + Framboesa Velvet + Espresso), tipografia **Fraunces + Plus Jakarta Sans**, tokens semânticos (`success`/`warning`/`info`), ícones PWA atualizados e polimento de UI (`docs/DESIGN.md`) | **Concluída** |

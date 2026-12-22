@@ -1,20 +1,5 @@
-
-// LAYOUT RAIZ (LAYOUT RAIZ)
-//
-// Propósito:
-// Este arquivo define o layout raiz da aplicação. É o componente mais fundamental
-// que envolve todas as páginas.
-//
-// Responsabilidade:
-// - Definir a estrutura básica do HTML (tag <html> e <body>).
-// - Carregar fontes globais (neste caso, Lora e Inter).
-// - Aplicar estilos globais ao `body`, incluindo a classe do tema principal.
-// - Incluir o `Toaster`, componente responsável por exibir notificações (toasts)
-//   em toda a aplicação.
-// - Renderizar os `children`, que são as páginas ativas da aplicação.
-
 import type { Metadata, Viewport } from "next";
-import { Lora, Poppins } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./printing.css";
 import { cn } from "@/lib/utils";
@@ -22,16 +7,16 @@ import { activeThemeClass } from "@/lib/theme";
 import { Toaster } from "@/components/ui/toaster";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 
-const lora = Lora({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-lora",
+  weight: ["500", "600", "700"],
+  variable: "--font-fraunces",
 });
 
-const poppins = Poppins({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
@@ -51,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#EC467D",
+  themeColor: "#B83B5E",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -67,10 +52,10 @@ export default function RootLayout({
       <head />
       <body
         className={cn(
-          "h-full bg-background text-foreground antialiased",
+          "h-full bg-background font-sans text-foreground antialiased",
           activeThemeClass,
-          lora.variable,
-          poppins.variable
+          fraunces.variable,
+          plusJakarta.variable
         )}
       >
         {children}
@@ -80,4 +65,3 @@ export default function RootLayout({
     </html>
   );
 }
-

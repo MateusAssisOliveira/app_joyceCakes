@@ -244,7 +244,7 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.grossRevenue)}</div>
+            <div className="text-2xl font-bold tabular-nums">{formatCurrency(summary.grossRevenue)}</div>
             <p className="mt-1 text-xs text-muted-foreground">
               {summary.orderCount} pedido(s) ativo(s)
             </p>
@@ -254,12 +254,12 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Lucro Bruto</CardTitle>
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
+            <TrendingUp className="h-4 w-4 text-success" />
           </CardHeader>
           <CardContent>
             <div
-              className={`text-2xl font-bold ${
-                summary.grossProfit >= 0 ? 'text-emerald-600' : 'text-destructive'
+              className={`text-2xl font-bold tabular-nums ${
+                summary.grossProfit >= 0 ? 'text-success' : 'text-destructive'
               }`}
             >
               {formatCurrency(summary.grossProfit)}
@@ -276,7 +276,7 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
             <TrendingDown className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">
+            <div className="text-2xl font-bold tabular-nums text-destructive">
               {formatCurrency(summary.operatingExpenses)}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -292,8 +292,8 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
           </CardHeader>
           <CardContent>
             <div
-              className={`text-2xl font-bold ${
-                summary.netProfit >= 0 ? 'text-emerald-600' : 'text-destructive'
+              className={`text-2xl font-bold tabular-nums ${
+                summary.netProfit >= 0 ? 'text-success' : 'text-destructive'
               }`}
             >
               {formatCurrency(summary.netProfit)}
@@ -355,20 +355,20 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
                   <TableRow className="bg-muted/40 font-semibold">
                     <TableCell>(=) Lucro Bruto</TableCell>
                     <TableCell
-                      className={`text-right ${
-                        summary.grossProfit >= 0 ? 'text-emerald-600' : 'text-destructive'
+                      className={`text-right tabular-nums ${
+                        summary.grossProfit >= 0 ? 'text-success' : 'text-destructive'
                       }`}
                     >
                       {formatCurrency(summary.grossProfit)}
                     </TableCell>
-                    <TableCell className="text-right">{formatPercent(summary.grossMargin)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatPercent(summary.grossMargin)}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell>(-) Despesas Operacionais</TableCell>
-                    <TableCell className="text-right text-destructive">
+                    <TableCell className="text-right tabular-nums text-destructive">
                       -{formatCurrency(summary.operatingExpenses)}
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
+                    <TableCell className="text-right tabular-nums text-muted-foreground">
                       {summary.grossRevenue > 0
                         ? formatPercent((summary.operatingExpenses / summary.grossRevenue) * 100)
                         : '0,0%'}
@@ -377,8 +377,8 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
                   {summary.operatingExpenseRows.map((row) => (
                     <TableRow key={row.category} className="text-muted-foreground text-xs">
                       <TableCell className="pl-6">{row.category}</TableCell>
-                      <TableCell className="text-right">-{formatCurrency(row.amount)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right tabular-nums">-{formatCurrency(row.amount)}</TableCell>
+                      <TableCell className="text-right tabular-nums">
                         {summary.grossRevenue > 0
                           ? formatPercent((row.amount / summary.grossRevenue) * 100)
                           : '0,0%'}
@@ -388,13 +388,13 @@ export function DreTab({ orders, movements, isLoading }: DreTabProps) {
                   <TableRow className="bg-muted/60 font-bold text-base">
                     <TableCell>(=) Resultado Líquido Estimado</TableCell>
                     <TableCell
-                      className={`text-right ${
-                        summary.netProfit >= 0 ? 'text-emerald-600' : 'text-destructive'
+                      className={`text-right tabular-nums ${
+                        summary.netProfit >= 0 ? 'text-success' : 'text-destructive'
                       }`}
                     >
                       {formatCurrency(summary.netProfit)}
                     </TableCell>
-                    <TableCell className="text-right">{formatPercent(summary.netMargin)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatPercent(summary.netMargin)}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>

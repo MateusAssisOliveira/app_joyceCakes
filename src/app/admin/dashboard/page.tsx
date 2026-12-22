@@ -48,18 +48,18 @@ function KpiCard({
   const inner = (
     <div
       className={cn(
-        "rounded-xl border border-border/70 bg-background/80 p-4 shadow-sm transition-colors",
-        href && "hover:border-primary/40 hover:bg-accent/30"
+        "rounded-xl border border-border bg-card p-4 shadow-xs transition-all duration-150",
+        href && "hover:border-primary/40 hover:shadow-sm"
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className="text-2xl font-bold tracking-tight truncate">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground">{title}</p>
+          <p className="text-2xl font-bold tracking-tight tabular-nums truncate">{value}</p>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        <div className={cn("rounded-xl bg-primary/10 p-2.5 text-primary shrink-0", accentClassName)}>
-          <Icon className="h-5 w-5" />
+        <div className={cn("rounded-lg bg-secondary p-2 text-primary shrink-0", accentClassName)}>
+          <Icon className="h-4 w-4" />
         </div>
       </div>
     </div>
@@ -216,13 +216,12 @@ export default function DashboardPage() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <Card className="glass-panel overflow-hidden border-primary/20">
-        <CardHeader className="relative pb-4">
-          <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-primary/10 blur-2xl" />
-          <CardTitle className="font-headline text-2xl sm:text-3xl tracking-tight">
+      <Card className="overflow-hidden">
+        <CardHeader className="pb-4">
+          <CardTitle className="font-headline text-2xl sm:text-3xl font-semibold tracking-tight">
             Resumo do Dia
           </CardTitle>
-          <CardDescription className="max-w-2xl text-sm md:text-base">
+          <CardDescription className="max-w-2xl text-sm">
             Acompanhe vendas, lucro estimado, status do caixa e o que precisa de reposição agora.
           </CardDescription>
         </CardHeader>
@@ -273,8 +272,8 @@ export default function DashboardPage() {
           icon={TrendingUp}
           accentClassName={
             metrics.profitToday < 0
-              ? "bg-red-500/10 text-red-600"
-              : "bg-emerald-500/10 text-emerald-600"
+              ? "bg-destructive/10 text-destructive"
+              : "bg-success/10 text-success"
           }
           href="/admin/products"
         />
@@ -289,7 +288,7 @@ export default function DashboardPage() {
           icon={ClipboardList}
           accentClassName={
             metrics.openOrders.length > 0
-              ? "bg-amber-500/10 text-amber-600"
+              ? "bg-warning/10 text-warning"
               : undefined
           }
           href="/admin/orders"
@@ -305,7 +304,7 @@ export default function DashboardPage() {
           icon={Banknote}
           accentClassName={
             activeRegister
-              ? "bg-emerald-500/10 text-emerald-600"
+              ? "bg-success/10 text-success"
               : "bg-muted text-muted-foreground"
           }
           href="/admin/cash-flow"

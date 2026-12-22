@@ -2,11 +2,20 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { CakeSlice, Loader2 } from "lucide-react";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 import { SupabaseProvider, useSupabase } from "@/supabase";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
 
@@ -44,9 +53,7 @@ function LoginPageContent() {
         email: email.trim(),
         password,
       });
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
     } catch (err: any) {
       const msg = typeof err?.message === "string" ? err.message : "Falha no login.";
       const code = typeof err?.code === "string" ? err.code : null;
@@ -58,10 +65,10 @@ function LoginPageContent() {
 
       setError(
         isInvalidCredentials
-          ? "Email ou senha invalidos para este projeto Supabase."
-          : `Erro de autenticacao: ${msg}`
+          ? "Email ou senha inválidos para esta conta."
+          : `Erro de autenticação: ${msg}`
       );
-      setErrorDetails(code ? `codigo: ${code}` : msg);
+      setErrorDetails(code ? `código: ${code}` : null);
       setIsLoggingIn(false);
     }
   };
@@ -88,21 +95,17 @@ function LoginPageContent() {
         email: email.trim(),
         password,
       });
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      // Se "Confirm email" estiver ligado no Supabase, a session pode ser null.
       if (!data.session) {
         setInfo("Conta criada! Verifique seu email para confirmar e depois faça login.");
         setMode("login");
         setIsLoggingIn(false);
       }
-      // Se vier session, o useEffect vai redirecionar automaticamente.
     } catch (err: any) {
       const msg = typeof err?.message === "string" ? err.message : "Falha ao criar conta.";
       setError(`Erro ao criar conta: ${msg}`);
-      setErrorDetails(typeof err?.code === "string" ? `codigo: ${err.code}` : msg);
+      setErrorDetails(typeof err?.code === "string" ? `código: ${err.code}` : null);
       setIsLoggingIn(false);
     }
   };
@@ -123,15 +126,13 @@ function LoginPageContent() {
       const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: typeof window !== "undefined" ? `${window.location.origin}/` : undefined,
       });
-      if (error) {
-        throw error;
-      }
-      setInfo("Enviamos as instrucoes de recuperacao para o email informado.");
+      if (error) throw error;
+      setInfo("Enviamos as instruções de recuperação para o email informado.");
       setMode("login");
     } catch (err: any) {
-      const msg = typeof err?.message === "string" ? err.message : "Falha ao solicitar recuperacao.";
+      const msg = typeof err?.message === "string" ? err.message : "Falha ao solicitar recuperação.";
       setError(`Erro ao recuperar senha: ${msg}`);
-      setErrorDetails(typeof err?.code === "string" ? `codigo: ${err.code}` : msg);
+      setErrorDetails(typeof err?.code === "string" ? `código: ${err.code}` : null);
     } finally {
       setIsLoggingIn(false);
     }
@@ -139,109 +140,180 @@ function LoginPageContent() {
 
   if (isUserLoading || user) {
     return (
-      <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-background px-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground">Verificando sessao...</p>
+      <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-3 bg-background px-4">
+        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Verificando sessão...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-muted/40 px-4 py-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Doce Caixa</CardTitle>
+    <div className="flex min-h-screen-dynamic w-full flex-col items-center justify-center gap-4 bg-background px-4 py-8">
+      <div className="flex flex-col items-center gap-2 text-center mb-1">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-card">
+          <CakeSlice className="h-7 w-7" />
+        </div>
+        <h1 className="font-headline text-3xl font-semibold tracking-tight text-foreground">
+          Doce Caixa
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-xs">
+          Vendas, encomendas, estoque e caixa da sua confeitaria em um só lugar.
+        </p>
+      </div>
+
+      <Card className="w-full max-w-sm shadow-card">
+        <CardHeader className="pb-4">
+          <CardTitle className="font-sans text-base font-semibold">
+            {mode === "login"
+              ? "Acesse sua conta"
+              : mode === "signup"
+                ? "Crie sua conta"
+                : "Recuperar senha"}
+          </CardTitle>
           <CardDescription>
             {mode === "login"
-              ? "Entre com sua conta para acessar o painel."
+              ? "Informe seu email e senha para continuar."
               : mode === "signup"
-                ? "Crie sua conta para comecar a usar o sistema."
-                : "Informe seu email para receber as instrucoes."}
+                ? "Comece a organizar sua produção em poucos minutos."
+                : "Enviaremos um link para redefinir sua senha."}
           </CardDescription>
         </CardHeader>
+
         <CardContent className="grid gap-4">
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant={mode === "login" ? "default" : "outline"}
-              onClick={() => {
-                setMode("login");
-                setError(null);
-                setInfo(null);
-              }}
-              disabled={isLoggingIn}
-            >
-              Entrar
-            </Button>
-            <Button
-              type="button"
-              variant={mode === "signup" ? "default" : "outline"}
-              onClick={() => {
-                setMode("signup");
-                setError(null);
-                setInfo(null);
-              }}
-              disabled={isLoggingIn}
-            >
-              Criar conta
-            </Button>
-          </div>
-          <div className="grid gap-2">
+          {mode !== "reset" && (
+            <div className="grid grid-cols-2 rounded-lg bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                  setErrorDetails(null);
+                  setInfo(null);
+                }}
+                disabled={isLoggingIn}
+                className={cn(
+                  "rounded-md py-2 text-sm font-medium transition-all",
+                  mode === "login"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Entrar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("signup");
+                  setError(null);
+                  setErrorDetails(null);
+                  setInfo(null);
+                }}
+                disabled={isLoggingIn}
+                className={cn(
+                  "rounded-md py-2 text-sm font-medium transition-all",
+                  mode === "signup"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Criar conta
+              </button>
+            </div>
+          )}
+
+          <div className="grid gap-1.5">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               name="email"
               type="email"
+              placeholder="voce@suaconfeitaria.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoggingIn}
               autoComplete="email"
+              className="tap-target"
             />
           </div>
+
           {mode !== "reset" && (
-            <div className="grid gap-2">
-              <Label htmlFor="password">Senha</Label>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Senha</Label>
+                {mode === "login" && (
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-primary hover:underline"
+                    onClick={() => {
+                      setMode("reset");
+                      setError(null);
+                      setErrorDetails(null);
+                      setInfo(null);
+                    }}
+                    disabled={isLoggingIn}
+                  >
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
               <Input
                 id="password"
                 name="password"
                 type="password"
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoggingIn}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                className="tap-target"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    if (mode === "login") {
-                      handleLogin();
-                    } else {
-                      handleSignUp();
-                    }
+                    if (mode === "login") handleLogin();
+                    else handleSignUp();
                   }
                 }}
               />
             </div>
           )}
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto justify-self-start p-0 text-xs"
-            onClick={() => {
-              setMode(mode === "reset" ? "login" : "reset");
-              setError(null);
-              setInfo(null);
-            }}
-            disabled={isLoggingIn}
-          >
-            {mode === "reset" ? "Voltar para login" : "Esqueci minha senha"}
-          </Button>
-          {info && <p className="text-sm font-medium text-muted-foreground">{info}</p>}
-          {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-          {errorDetails && <p className="text-xs text-muted-foreground">Detalhe tecnico: {errorDetails}</p>}
+
+          {mode === "reset" && (
+            <button
+              type="button"
+              className="justify-self-start text-xs font-medium text-primary hover:underline"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+                setErrorDetails(null);
+                setInfo(null);
+              }}
+              disabled={isLoggingIn}
+            >
+              Voltar para o login
+            </button>
+          )}
+
+          {info && (
+            <Alert className="border-success/30 bg-success/5 text-foreground py-2.5">
+              <AlertDescription className="text-xs">{info}</AlertDescription>
+            </Alert>
+          )}
+
+          {error && (
+            <Alert variant="destructive" className="py-2.5">
+              <AlertDescription className="text-xs">
+                {error}
+                {errorDetails && (
+                  <span className="mt-1 block opacity-75">Detalhe: {errorDetails}</span>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
         </CardContent>
+
         <CardFooter>
           <Button
-            className="w-full"
+            className="w-full tap-target font-semibold"
             onClick={
               mode === "login"
                 ? handleLogin
@@ -252,10 +324,15 @@ function LoginPageContent() {
             disabled={isLoggingIn}
           >
             {isLoggingIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Recuperar senha"}
+            {mode === "login"
+              ? "Entrar no painel"
+              : mode === "signup"
+                ? "Criar minha conta"
+                : "Enviar link de recuperação"}
           </Button>
         </CardFooter>
       </Card>
+
       <InstallAppButton variant="login" />
     </div>
   );
