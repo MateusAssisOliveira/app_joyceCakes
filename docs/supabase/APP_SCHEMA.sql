@@ -43,6 +43,7 @@ create table if not exists public.products (
   stock_quantity integer not null default 0,
   unit_type text not null default 'un',
   display_unit text null,
+  track_stock boolean not null default false,
   "isActive" boolean not null default true,
   components jsonb,
   "preparationTime" integer,
@@ -130,6 +131,8 @@ create table if not exists public.orders (
   "userId" uuid references auth.users(id) on delete set null,
   "cashRegisterId" uuid references public.cash_registers(id) on delete set null,
   "paymentMethod" text,
+  payment_status text not null default 'paid' check (payment_status in ('pending', 'paid', 'refunded')),
+  notes text not null default '',
   total numeric(12,2) not null default 0,
   "totalCost" numeric(12,2) not null default 0,
   status text not null default 'Pendente',
@@ -543,3 +546,561 @@ create policy "financial movements tenant access" on public.financial_movements
 for all to authenticated
 using (private.is_tenant_member("tenantId"))
 with check (private.is_tenant_member("tenantId"));
+
+-- ============================================
+-- Phase 1 Atomic Order RPCs
+-- ============================================
+
+create or replace function public.create_order_atomic(
+  p_tenant_id uuid,
+  p_customer_name text,
+  p_payment_method text,
+  p_items jsonb,
+  p_notes text default '',
+  p_allow_unknown_products boolean default false
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_reg record;
+  v_item jsonb;
+  v_product record;
+  v_product_id_text text;
+  v_product_uuid uuid;
+  v_qty numeric;
+  v_unit_price numeric;
+  v_unit_cost numeric;
+  v_product_name text;
+  v_normalized_items jsonb := '[]'::jsonb;
+  v_total numeric := 0;
+  v_total_cost numeric := 0;
+  v_order_number text;
+  v_order_id uuid;
+  v_payment_status text := 'pending';
+  v_cash_register_id uuid := null;
+  v_stock_deltas jsonb := '{}'::jsonb;
+  v_key text;
+  v_val numeric;
+  v_next_stock numeric;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'not authenticated';
+  end if;
+
+  if not private.is_tenant_member(p_tenant_id) then
+    raise exception 'not authorized';
+  end if;
+
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'Adicione pelo menos um item ao pedido.';
+  end if;
+
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_qty := coalesce((v_item ->> 'quantity')::numeric, 0);
+    if v_qty <= 0 then
+      raise exception 'Quantidade invalida para um dos itens do pedido.';
+    end if;
+
+    v_product_id_text := nullif(trim(coalesce(v_item ->> 'productId', '')), '');
+    v_product_uuid := null;
+    if v_product_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      v_product_uuid := v_product_id_text::uuid;
+    end if;
+
+    if v_product_uuid is not null then
+      select id, name, price, "costPrice", stock_quantity, track_stock
+        into v_product
+      from public.products
+      where id = v_product_uuid
+        and "tenantId" = p_tenant_id
+      for update;
+    else
+      v_product := null;
+    end if;
+
+    if v_product.id is null then
+      if not p_allow_unknown_products then
+        raise exception 'Produto nao encontrado: %', coalesce(v_item ->> 'productName', v_product_id_text, 'desconhecido');
+      end if;
+
+      v_product_name := coalesce(nullif(v_item ->> 'productName', ''), 'Item avulso');
+      v_unit_price := coalesce((v_item ->> 'price')::numeric, 0);
+      v_unit_cost := coalesce((v_item ->> 'costPrice')::numeric, 0);
+
+      v_normalized_items := v_normalized_items || jsonb_build_array(jsonb_build_object(
+        'productId', coalesce(v_product_id_text, ''),
+        'productName', v_product_name,
+        'quantity', v_qty,
+        'price', v_unit_price,
+        'costPrice', v_unit_cost
+      ));
+    else
+      v_unit_price := coalesce(v_product.price, 0);
+      v_unit_cost := coalesce(v_product."costPrice", 0);
+
+      if coalesce(v_product.track_stock, false) then
+        v_key := v_product.id::text;
+        v_val := coalesce((v_stock_deltas ->> v_key)::numeric, 0) + v_qty;
+        if coalesce(v_product.stock_quantity, 0) < v_val then
+          raise exception 'Estoque insuficiente para o produto "%". Necessario: %, disponivel: %.',
+            v_product.name, v_val, coalesce(v_product.stock_quantity, 0);
+        end if;
+        v_stock_deltas := jsonb_set(v_stock_deltas, array[v_key], to_jsonb(v_val), true);
+      end if;
+
+      v_normalized_items := v_normalized_items || jsonb_build_array(jsonb_build_object(
+        'productId', v_product.id::text,
+        'productName', v_product.name,
+        'quantity', v_qty,
+        'price', v_unit_price,
+        'costPrice', v_unit_cost
+      ));
+    end if;
+
+    v_total := v_total + (v_unit_price * v_qty);
+    v_total_cost := v_total_cost + (v_unit_cost * v_qty);
+  end loop;
+
+  for v_key, v_val in
+    select key, (value::text)::numeric from jsonb_each(v_stock_deltas)
+  loop
+    update public.products
+    set stock_quantity = greatest(0, (stock_quantity - v_val)::integer),
+        "updatedAt" = now()
+    where id = v_key::uuid
+      and "tenantId" = p_tenant_id
+    returning stock_quantity into v_next_stock;
+  end loop;
+
+  select id, "totalSales"
+    into v_reg
+  from public.cash_registers
+  where "tenantId" = p_tenant_id
+    and status = 'open'
+  order by "openingDate" desc
+  limit 1
+  for update;
+
+  if found then
+    v_cash_register_id := v_reg.id;
+    v_payment_status := 'paid';
+  else
+    v_cash_register_id := null;
+    v_payment_status := 'pending';
+  end if;
+
+  v_order_number := 'PED-' || floor(extract(epoch from clock_timestamp()) * 1000)::bigint::text;
+
+  insert into public.orders (
+    "tenantId", "orderNumber", "createdAt", "customerName", "userId",
+    "cashRegisterId", "paymentMethod", total, "totalCost", status, items, notes, payment_status
+  )
+  values (
+    p_tenant_id, v_order_number, now(),
+    coalesce(nullif(trim(p_customer_name), ''), 'Cliente Balcão'),
+    v_user_id, v_cash_register_id,
+    coalesce(nullif(trim(p_payment_method), ''), 'Dinheiro'),
+    v_total, v_total_cost, 'Pendente', v_normalized_items,
+    coalesce(p_notes, ''), v_payment_status
+  )
+  returning id into v_order_id;
+
+  if v_cash_register_id is not null then
+    insert into public.financial_movements (
+      "tenantId", "cashRegisterId", type, category, description, amount, "paymentMethod", "movementDate", "orderId"
+    )
+    values (
+      p_tenant_id, v_cash_register_id, 'income', 'Venda de Produto',
+      'Venda do Pedido ' || v_order_number, v_total,
+      coalesce(nullif(trim(p_payment_method), ''), 'Dinheiro'),
+      now(), v_order_id
+    );
+
+    update public.cash_registers
+    set "totalSales" = coalesce("totalSales", 0) + v_total,
+        "updatedAt" = now()
+    where id = v_cash_register_id
+      and "tenantId" = p_tenant_id;
+  end if;
+
+  return json_build_object(
+    'id', v_order_id,
+    'orderNumber', v_order_number,
+    'total', v_total,
+    'totalCost', v_total_cost,
+    'payment_status', v_payment_status,
+    'cashRegisterId', v_cash_register_id
+  );
+end;
+$$;
+
+revoke all on function public.create_order_atomic(uuid, text, text, jsonb, text, boolean) from public, anon;
+grant execute on function public.create_order_atomic(uuid, text, text, jsonb, text, boolean) to authenticated;
+
+create or replace function public.cancel_order_atomic(
+  p_tenant_id uuid,
+  p_order_id uuid
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order record;
+  v_item jsonb;
+  v_product_id_text text;
+  v_product_uuid uuid;
+  v_qty numeric;
+  v_new_payment_status text;
+  v_target_register_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+
+  if not private.is_tenant_member(p_tenant_id) then
+    raise exception 'not authorized';
+  end if;
+
+  select * into v_order
+  from public.orders
+  where id = p_order_id and "tenantId" = p_tenant_id
+  for update;
+
+  if not found then
+    raise exception 'Pedido nao encontrado.';
+  end if;
+
+  if v_order.status = 'Cancelado' then
+    return json_build_object('already_canceled', true, 'payment_status', v_order.payment_status);
+  end if;
+
+  for v_item in select * from jsonb_array_elements(coalesce(v_order.items, '[]'::jsonb))
+  loop
+    v_qty := coalesce((v_item ->> 'quantity')::numeric, 0);
+    v_product_id_text := nullif(trim(coalesce(v_item ->> 'productId', '')), '');
+    if v_qty > 0 and v_product_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      v_product_uuid := v_product_id_text::uuid;
+      update public.products
+      set stock_quantity = (stock_quantity + v_qty)::integer,
+          "updatedAt" = now()
+      where id = v_product_uuid and "tenantId" = p_tenant_id and track_stock = true;
+    end if;
+  end loop;
+
+  v_new_payment_status := v_order.payment_status;
+
+  if v_order.payment_status = 'paid' then
+    select id into v_target_register_id
+    from public.cash_registers
+    where "tenantId" = p_tenant_id and status = 'open'
+    order by "openingDate" desc
+    limit 1
+    for update;
+
+    if v_target_register_id is null then
+      v_target_register_id := v_order."cashRegisterId";
+    end if;
+
+    if v_target_register_id is not null and coalesce(v_order.total, 0) > 0 then
+      insert into public.financial_movements (
+        "tenantId", "cashRegisterId", type, category, description, amount, "paymentMethod", "movementDate", "orderId"
+      )
+      values (
+        p_tenant_id, v_target_register_id, 'expense', 'Estorno de Venda',
+        'Estorno do Pedido ' || v_order."orderNumber", v_order.total,
+        coalesce(v_order."paymentMethod", 'Dinheiro'), now(), p_order_id
+      );
+
+      update public.cash_registers
+      set "totalExpenses" = coalesce("totalExpenses", 0) + v_order.total,
+          "updatedAt" = now()
+      where id = v_target_register_id and "tenantId" = p_tenant_id;
+    end if;
+
+    v_new_payment_status := 'refunded';
+  end if;
+
+  update public.orders
+  set status = 'Cancelado', payment_status = v_new_payment_status, "updatedAt" = now()
+  where id = p_order_id and "tenantId" = p_tenant_id;
+
+  return json_build_object('canceled', true, 'payment_status', v_new_payment_status);
+end;
+$$;
+
+revoke all on function public.cancel_order_atomic(uuid, uuid) from public, anon;
+grant execute on function public.cancel_order_atomic(uuid, uuid) to authenticated;
+
+create or replace function public.settle_order_payment_atomic(
+  p_tenant_id uuid,
+  p_order_id uuid,
+  p_payment_method text default null
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order record;
+  v_reg record;
+  v_method text;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+
+  if not private.is_tenant_member(p_tenant_id) then
+    raise exception 'not authorized';
+  end if;
+
+  select id into v_reg
+  from public.cash_registers
+  where "tenantId" = p_tenant_id and status = 'open'
+  order by "openingDate" desc
+  limit 1
+  for update;
+
+  if not found then
+    raise exception 'Abra um caixa antes de registrar o recebimento.';
+  end if;
+
+  select * into v_order
+  from public.orders
+  where id = p_order_id and "tenantId" = p_tenant_id
+  for update;
+
+  if not found then
+    raise exception 'Pedido nao encontrado.';
+  end if;
+
+  if v_order.status = 'Cancelado' then
+    raise exception 'Nao e possivel receber um pedido cancelado.';
+  end if;
+
+  if v_order.payment_status <> 'pending' then
+    raise exception 'Este pedido nao esta pendente de pagamento.';
+  end if;
+
+  v_method := coalesce(nullif(trim(p_payment_method), ''), nullif(trim(v_order."paymentMethod"), ''), 'Dinheiro');
+
+  insert into public.financial_movements (
+    "tenantId", "cashRegisterId", type, category, description, amount, "paymentMethod", "movementDate", "orderId"
+  )
+  values (
+    p_tenant_id, v_reg.id, 'income', 'Venda de Produto',
+    'Recebimento do Pedido ' || v_order."orderNumber", v_order.total,
+    v_method, now(), p_order_id
+  );
+
+  update public.cash_registers
+  set "totalSales" = coalesce("totalSales", 0) + v_order.total,
+      "updatedAt" = now()
+  where id = v_reg.id and "tenantId" = p_tenant_id;
+
+  update public.orders
+  set "cashRegisterId" = v_reg.id, payment_status = 'paid', "paymentMethod" = v_method, "updatedAt" = now()
+  where id = p_order_id and "tenantId" = p_tenant_id;
+
+  return json_build_object('settled', true, 'cashRegisterId', v_reg.id, 'paymentMethod', v_method);
+end;
+$$;
+
+revoke all on function public.settle_order_payment_atomic(uuid, uuid, text) from public, anon;
+grant execute on function public.settle_order_payment_atomic(uuid, uuid, text) to authenticated;
+
+create or replace function public.update_order_items_atomic(
+  p_tenant_id uuid,
+  p_order_id uuid,
+  p_items jsonb
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order record;
+  v_item jsonb;
+  v_product record;
+  v_product_id_text text;
+  v_product_uuid uuid;
+  v_qty numeric;
+  v_unit_price numeric;
+  v_unit_cost numeric;
+  v_normalized_items jsonb := '[]'::jsonb;
+  v_new_total numeric := 0;
+  v_new_total_cost numeric := 0;
+  v_prev_qty jsonb := '{}'::jsonb;
+  v_new_qty jsonb := '{}'::jsonb;
+  v_all_keys text[];
+  v_key text;
+  v_delta numeric;
+  v_sales_delta numeric;
+  v_income_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+
+  if not private.is_tenant_member(p_tenant_id) then
+    raise exception 'not authorized';
+  end if;
+
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'Adicione pelo menos um item ao pedido.';
+  end if;
+
+  select * into v_order
+  from public.orders
+  where id = p_order_id and "tenantId" = p_tenant_id
+  for update;
+
+  if not found then
+    raise exception 'Pedido nao encontrado para atualizacao.';
+  end if;
+
+  if v_order.status = 'Cancelado' then
+    raise exception 'Nao e possivel editar um pedido cancelado.';
+  end if;
+
+  for v_item in select * from jsonb_array_elements(coalesce(v_order.items, '[]'::jsonb))
+  loop
+    v_product_id_text := nullif(trim(coalesce(v_item ->> 'productId', '')), '');
+    v_qty := coalesce((v_item ->> 'quantity')::numeric, 0);
+    if v_qty > 0 and v_product_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      v_prev_qty := jsonb_set(v_prev_qty, array[v_product_id_text], to_jsonb(coalesce((v_prev_qty ->> v_product_id_text)::numeric, 0) + v_qty), true);
+    end if;
+  end loop;
+
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_qty := coalesce((v_item ->> 'quantity')::numeric, 0);
+    if v_qty <= 0 then
+      raise exception 'Quantidade invalida para um dos itens do pedido.';
+    end if;
+
+    v_product_id_text := nullif(trim(coalesce(v_item ->> 'productId', '')), '');
+    v_product_uuid := null;
+    if v_product_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      v_product_uuid := v_product_id_text::uuid;
+    end if;
+
+    if v_product_uuid is not null then
+      select id, name, price, "costPrice", stock_quantity, track_stock
+        into v_product
+      from public.products
+      where id = v_product_uuid and "tenantId" = p_tenant_id
+      for update;
+    else
+      v_product := null;
+    end if;
+
+    if v_product.id is null then
+      v_unit_price := coalesce((v_item ->> 'price')::numeric, 0);
+      v_unit_cost := coalesce((v_item ->> 'costPrice')::numeric, 0);
+      v_normalized_items := v_normalized_items || jsonb_build_array(jsonb_build_object(
+        'productId', coalesce(v_product_id_text, ''),
+        'productName', coalesce(nullif(v_item ->> 'productName', ''), 'Item avulso'),
+        'quantity', v_qty, 'price', v_unit_price, 'costPrice', v_unit_cost
+      ));
+    else
+      v_unit_price := coalesce(v_product.price, 0);
+      v_unit_cost := coalesce(v_product."costPrice", 0);
+      v_key := v_product.id::text;
+      v_new_qty := jsonb_set(v_new_qty, array[v_key], to_jsonb(coalesce((v_new_qty ->> v_key)::numeric, 0) + v_qty), true);
+      v_normalized_items := v_normalized_items || jsonb_build_array(jsonb_build_object(
+        'productId', v_key, 'productName', v_product.name,
+        'quantity', v_qty, 'price', v_unit_price, 'costPrice', v_unit_cost
+      ));
+    end if;
+
+    v_new_total := v_new_total + (v_unit_price * v_qty);
+    v_new_total_cost := v_new_total_cost + (v_unit_cost * v_qty);
+  end loop;
+
+  select array_agg(distinct k) into v_all_keys
+  from (
+    select key as k from jsonb_each(v_prev_qty)
+    union
+    select key as k from jsonb_each(v_new_qty)
+  ) keys;
+
+  if v_all_keys is not null then
+    foreach v_key in array v_all_keys
+    loop
+      v_delta := coalesce((v_new_qty ->> v_key)::numeric, 0) - coalesce((v_prev_qty ->> v_key)::numeric, 0);
+      if v_delta <> 0 then
+        select id, name, stock_quantity, track_stock into v_product
+        from public.products
+        where id = v_key::uuid and "tenantId" = p_tenant_id
+        for update;
+
+        if found and coalesce(v_product.track_stock, false) then
+          if coalesce(v_product.stock_quantity, 0) - v_delta < 0 then
+            raise exception 'Estoque insuficiente para o produto "%" ao editar pedido. Necessario adicional: %, disponivel: %.',
+              v_product.name, v_delta, coalesce(v_product.stock_quantity, 0);
+          end if;
+
+          update public.products
+          set stock_quantity = (stock_quantity - v_delta)::integer,
+              "updatedAt" = now()
+          where id = v_product.id and "tenantId" = p_tenant_id;
+        end if;
+      end if;
+    end loop;
+  end if;
+
+  update public.orders
+  set items = v_normalized_items, total = v_new_total, "totalCost" = v_new_total_cost, "updatedAt" = now()
+  where id = p_order_id and "tenantId" = p_tenant_id;
+
+  if v_order.payment_status = 'paid' and v_order."cashRegisterId" is not null then
+    delete from public.financial_movements
+    where "tenantId" = p_tenant_id and "orderId" = p_order_id
+      and type = 'expense' and category = 'Custo de Produto Vendido';
+
+    select id into v_income_id
+    from public.financial_movements
+    where "tenantId" = p_tenant_id and "orderId" = p_order_id and type = 'income'
+    order by "movementDate" asc
+    limit 1;
+
+    if v_income_id is not null then
+      update public.financial_movements
+      set amount = v_new_total, description = 'Venda do Pedido ' || v_order."orderNumber", "updatedAt" = now()
+      where id = v_income_id;
+    else
+      insert into public.financial_movements (
+        "tenantId", "cashRegisterId", type, category, description, amount, "paymentMethod", "movementDate", "orderId"
+      )
+      values (
+        p_tenant_id, v_order."cashRegisterId", 'income', 'Venda de Produto',
+        'Venda do Pedido ' || v_order."orderNumber", v_new_total,
+        coalesce(v_order."paymentMethod", 'Dinheiro'), now(), p_order_id
+      );
+    end if;
+
+    v_sales_delta := v_new_total - coalesce(v_order.total, 0);
+    if v_sales_delta <> 0 then
+      update public.cash_registers
+      set "totalSales" = greatest(0, coalesce("totalSales", 0) + v_sales_delta),
+          "updatedAt" = now()
+      where id = v_order."cashRegisterId" and "tenantId" = p_tenant_id;
+    end if;
+  end if;
+
+  return json_build_object('updated', true, 'total', v_new_total, 'totalCost', v_new_total_cost);
+end;
+$$;
+
+revoke all on function public.update_order_items_atomic(uuid, uuid, jsonb) from public, anon;
+grant execute on function public.update_order_items_atomic(uuid, uuid, jsonb) to authenticated;

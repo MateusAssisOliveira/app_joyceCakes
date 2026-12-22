@@ -35,7 +35,7 @@ type AddMovementDialogProps = {
 };
 
 const incomeCategories = ['Venda de Produto', 'Aporte'];
-const expenseCategories = ['Compra de Insumos', 'Custo de Produto Vendido', 'Despesa Fixa', 'Retirada/Pró-labore', 'Outras Despesas'];
+const expenseCategories = ['Compra de Insumos', 'Despesa Fixa', 'Retirada/Pró-labore', 'Outras Despesas'];
 
 export function AddMovementDialog({ cashRegister, products }: AddMovementDialogProps) {
   const [isOpen, setIsOpen] = useState(false);

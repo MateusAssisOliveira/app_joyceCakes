@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { PlusCircle, Trash2, Search, Loader, Save, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { addProduct, updateProduct } from "@/services";
 import type { Supply, TechnicalSheet, TechnicalSheetComponent, Product } from "@/types";
@@ -85,6 +86,7 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
   const [stockScale, setStockScale] = useState<"" | "kg" | "L">("");
   const [stockUnitLabel, setStockUnitLabel] = useState("");
   const [stockQtyInput, setStockQtyInput] = useState("0");
+  const [trackStock, setTrackStock] = useState(false);
 
   const [suppliesPage, setSuppliesPage] = useState(1);
   const [sheetsPage, setSheetsPage] = useState(1);
@@ -121,6 +123,7 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
       const disp = typeof product.display_unit === "string" ? product.display_unit : null;
       const shown = baseQuantityToDisplayNumeric(product.stock_quantity ?? 0, ut, disp);
       setStockQtyInput(formatStockQuantityInputFromNumber(shown));
+      setTrackStock(Boolean(product.track_stock));
 
     } else {
       setProductName("");
@@ -137,6 +140,7 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
       setStockScale("");
       setStockUnitLabel("");
       setStockQtyInput("0");
+      setTrackStock(false);
     }
   }, [product]);
 
@@ -333,6 +337,7 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
         stock_quantity,
         unit_type: stockUnitType,
         display_unit: displayStored,
+        track_stock: trackStock,
       };
 
       if (product && product.id) {
@@ -705,6 +710,21 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
                     Armazenado na menor unidade inteira (sem decimais no banco):{" "}
                     <span className="font-medium text-foreground">{stockStoredPreview}</span>
                   </p>
+                  <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 p-3">
+                    <div>
+                      <Label htmlFor="track-stock" className="text-sm font-medium">
+                        Controlar estoque deste produto
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Desativado (padrão): ideal para bolos sob encomenda. Ativado: valida e baixa o estoque automaticamente a cada venda.
+                      </p>
+                    </div>
+                    <Switch
+                      id="track-stock"
+                      checked={trackStock}
+                      onCheckedChange={setTrackStock}
+                    />
+                  </div>
                 </TabsContent>
               </div>
             </Tabs>

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { Loader, TrendingUp } from "lucide-react";
 import type { Supply } from "@/types";
 import { useToast } from "@/hooks/use-toast";
@@ -65,7 +66,6 @@ export function SupplyQuickAddDialog({
   const [lastPrice, setLastPrice] = useState<number | null>(null);
   const [shouldRegisterExpense, setShouldRegisterExpense] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("Dinheiro");
-  const [adminPasswordInput, setAdminPasswordInput] = useState("");
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminStockOverrideInput, setAdminStockOverrideInput] = useState("");
   const [adminData, setAdminData] = useState({
@@ -80,13 +80,12 @@ export function SupplyQuickAddDialog({
 
   const { toast } = useToast();
   const { user } = useCurrentUser();
-  const { activeTenantId } = useActiveTenant();
+  const { activeTenantId, isTenantAdmin } = useActiveTenant();
 
   useEffect(() => {
     if (isOpen) {
       setSupplyName(supply?.name || "");
       setQuantityToAdd("");
-      setAdminPasswordInput("");
       setAdminUnlocked(false);
       setAdminStockOverrideInput("");
       setAdminData({
@@ -194,27 +193,16 @@ export function SupplyQuickAddDialog({
     activeUnit === "kg" || activeUnit === "g" ? "Valor por grama" : "Valor por unidade base";
   const purchaseFormatLabel = activePurchaseFormat;
 
-  const handleUnlockAdmin = () => {
-    const configuredPassword = process.env.NEXT_PUBLIC_ADMIN_EDIT_PASSWORD?.trim();
-    if (!configuredPassword) {
+  const handleToggleAdmin = (checked: boolean) => {
+    if (!isTenantAdmin) {
       toast({
         variant: "destructive",
-        title: "Senha administrativa nao configurada",
-        description: "Defina NEXT_PUBLIC_ADMIN_EDIT_PASSWORD no ambiente para habilitar este recurso.",
+        title: "Acesso restrito",
+        description: "Edição avançada disponível apenas para administradores.",
       });
       return;
     }
-    if (adminPasswordInput !== configuredPassword) {
-      toast({
-        variant: "destructive",
-        title: "Senha invalida",
-        description: "A senha de administrador informada esta incorreta.",
-      });
-      return;
-    }
-    setAdminUnlocked(true);
-    setAdminPasswordInput("");
-    toast({ title: "Modo administrador ativado" });
+    setAdminUnlocked(checked);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -362,26 +350,24 @@ export function SupplyQuickAddDialog({
 
         <form onSubmit={handleSubmit} className="grid gap-5 py-4 max-h-[75vh] overflow-y-auto pr-1">
           <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
-            <Label className="text-base font-semibold">Acesso Administrativo</Label>
-            {!adminUnlocked ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <Input
-                  type="password"
-                  placeholder="Senha de acesso"
-                  value={adminPasswordInput}
-                  onChange={(e) => setAdminPasswordInput(e.target.value)}
-                  disabled={isProcessing}
-                  className="sm:col-span-2"
-                />
-                <Button type="button" variant="outline" onClick={handleUnlockAdmin} disabled={isProcessing}>
-                  Desbloquear
-                </Button>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label htmlFor="admin-edit-toggle" className="text-base font-semibold">
+                  Edição avançada
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {isTenantAdmin
+                    ? "Permite editar SKU, unidade, categoria e ajuste direto de saldo."
+                    : "Edição avançada disponível apenas para administradores."}
+                </p>
               </div>
-            ) : (
-              <Alert>
-                <AlertDescription>Modo administrador ativo: edicao completa liberada.</AlertDescription>
-              </Alert>
-            )}
+              <Switch
+                id="admin-edit-toggle"
+                checked={isTenantAdmin && adminUnlocked}
+                onCheckedChange={handleToggleAdmin}
+                disabled={isProcessing || !isTenantAdmin}
+              />
+            </div>
           </div>
 
           <div className="space-y-2">

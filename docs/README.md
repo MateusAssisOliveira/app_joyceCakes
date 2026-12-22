@@ -16,6 +16,7 @@ Documentação central do Doce Caixa (JoyceCakes).
 
 ## Arquitetura e banco
 
+- Arquitetura oficial e roadmap: [`./ARQUITETURA.md`](./ARQUITETURA.md)
 - Design system: [`./architecture/design-system.md`](./architecture/design-system.md)
 - Temas: [`./TEMAS.md`](./TEMAS.md)
 - Schema Supabase: [`./supabase/APP_SCHEMA.sql`](./supabase/APP_SCHEMA.sql)

@@ -1,5 +1,3 @@
-import { LucideIcon } from "lucide-react";
-
 export type TimestampLike = { toDate(): Date };
 
 export type DateLike = string | Date | TimestampLike;
@@ -40,22 +38,14 @@ export type Product = {
   unit_type?: ProductStockUnitType;
   /** Preferência de exibição (kg, L, caixa…); opcional. */
   display_unit?: string | null;
+  /** Controla baixa e validação de estoque na venda (`false` por padrão para sob encomenda). */
+  track_stock?: boolean;
   createdAt: DateLike;
   isActive: boolean;
   components?: TechnicalSheetComponent[];
   preparationTime?: number;
   laborCost?: number;
   fixedCost?: number;
-};
-
-export type DashboardMetric = {
-  title: string;
-  value: string;
-  trend?: string;
-  trendDirection?: "positive" | "negative";
-  description?: string;
-  icon?: LucideIcon;
-  color?: string;
 };
 
 export type FinancialMovement = {
@@ -67,10 +57,7 @@ export type FinancialMovement = {
   description: string;
   amount: number;
   paymentMethod: string;
-  date?: DateLike;
   movementDate?: DateLike;
-  value?: number;
-  method?: string;
   orderId?: string;
 };
 
@@ -102,6 +89,8 @@ export type OrderItem = {
   costPrice?: number;
 };
 
+export type OrderPaymentStatus = "pending" | "paid" | "refunded";
+
 export type Order = {
   id: string;
   tenantId?: string;
@@ -110,8 +99,10 @@ export type Order = {
   customerName?: string;
   date?: DateLike;
   userId: string;
-  cashRegisterId: string;
+  cashRegisterId?: string | null;
   paymentMethod: string;
+  payment_status?: OrderPaymentStatus;
+  notes?: string;
   total: number;
   totalCost: number;
   status: OrderStatus;
@@ -176,21 +167,6 @@ export type UserProfile = {
   role?: TenantRole;
   activeTenantId?: string | null;
   activeCashRegisterId?: string | null;
-};
-
-export type CartItem = {
-  id: string;
-  name: string;
-  price: number;
-  imageUrlId: string;
-  quantity: number;
-};
-
-export type HighlightCategory = {
-  title: string;
-  description: string;
-  imageUrlId: string;
-  href: string;
 };
 
 export type PriceVariation = {

@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Trash2, Search, Loader, Minus } from 'lucide-react';
 import { addOrder } from '@/services';
 import type { Product, OrderItem } from '@/types';
@@ -43,6 +44,7 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
   const [newOrderItems, setNewOrderItems] = useState<OrderItem[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Dinheiro');
+  const [notes, setNotes] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [isProcessingOrder, setIsProcessingOrder] = useState(false);
   const { toast } = useToast();
@@ -107,6 +109,7 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
     setNewOrderItems([]);
     setCustomerName('');
     setPaymentMethod('Dinheiro');
+    setNotes('');
     setSearchTerm('');
     setIsProcessingOrder(false);
     setIsOpen(false);
@@ -157,18 +160,22 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
 
     setIsProcessingOrder(true);
     try {
-      await addOrder({
+      const result = await addOrder({
         userId: user.uid,
         tenantId,
         customerName,
         paymentMethod,
         total: newOrderTotal,
         items: newOrderItems,
+        notes,
       });
 
       toast({
-        title: 'Pedido criado',
-        description: `Venda para ${customerName} registrada com sucesso.`,
+        title: result.payment_status === 'pending' ? 'Encomenda registrada' : 'Pedido criado',
+        description:
+          result.payment_status === 'pending'
+            ? 'Pedido registrado como encomenda (caixa fechado). Quando abrir o caixa, clique em "Receber no caixa".'
+            : 'Venda registrada e lançada no caixa.',
       });
       resetAndClose();
     } catch (e: any) {
@@ -330,7 +337,17 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
           {step === 2 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="customer-name">Nome do Cliente</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="customer-name">Nome do Cliente</Label>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 text-xs"
+                    onClick={() => setCustomerName('Cliente Balcão')}
+                  >
+                    Cliente Balcão
+                  </Button>
+                </div>
                 <Input
                   id="customer-name"
                   name="customer-name"
@@ -358,6 +375,17 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
                   </SelectContent>
                 </Select>
               </div>
+              <div className="grid gap-2 md:col-span-2">
+                <Label htmlFor="order-notes">Observações / Entrega (opcional)</Label>
+                <Textarea
+                  id="order-notes"
+                  name="order-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Ex.: Retirar sábado às 15h, sem lactose..."
+                  rows={2}
+                />
+              </div>
             </div>
           )}
 
@@ -365,7 +393,7 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
             <div className="py-4 space-y-4">
               <Alert>
                 <AlertDescription>
-                  Ao finalizar, o pedido registra <strong>entrada no caixa</strong>, lanÃ§a o <strong>custo do produto vendido</strong> e reduz estoque dos itens.
+                  Ao finalizar, se houver <strong>caixa aberto</strong>, o sistema lança apenas a entrada de venda no caixa. Se o caixa estiver fechado, salva como <strong>encomenda pendente</strong> para receber depois.
                 </AlertDescription>
               </Alert>
               <div className="rounded-md border p-3">
@@ -376,6 +404,12 @@ export function NewOrderDialog({ products, user, tenantId }: NewOrderDialogProps
                 <p className="text-sm text-muted-foreground">Pagamento</p>
                 <p className="font-medium">{paymentMethod}</p>
               </div>
+              {notes.trim() && (
+                <div className="rounded-md border p-3">
+                  <p className="text-sm text-muted-foreground">Observações</p>
+                  <p className="text-sm">{notes}</p>
+                </div>
+              )}
               <div className="rounded-md border p-3">
                 <p className="text-sm text-muted-foreground">Itens ({newOrderItems.length})</p>
                 <div className="mt-2 space-y-2">

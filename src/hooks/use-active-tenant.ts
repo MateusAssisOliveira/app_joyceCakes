@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSupabase } from '@/supabase';
-import type { UserProfile } from '@/types';
+import type { TenantRole, UserProfile } from '@/types';
 
 export function useActiveTenant() {
   const { client, user, isLoading: isUserLoading } = useSupabase();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [tenantRole, setTenantRole] = useState<TenantRole | null>(null);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [hasTriedBackfill, setHasTriedBackfill] = useState(false);
   const [storedTenantId, setStoredTenantId] = useState<string | null>(null);
@@ -18,6 +19,8 @@ export function useActiveTenant() {
     if (fromProfile && fromProfile.trim().length > 0) return fromProfile;
     return storedTenantId;
   }, [storedTenantId, userProfile]);
+
+  const isTenantAdmin = tenantRole === 'owner' || tenantRole === 'admin';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -117,6 +120,39 @@ export function useActiveTenant() {
   }, [client, hasTriedBackfill, user, userId]);
 
   useEffect(() => {
+    let ignore = false;
+    if (!userId || !activeTenantId) {
+      setTenantRole(null);
+      return;
+    }
+
+    (async () => {
+      try {
+        const { data, error } = await client
+          .from('tenant_members')
+          .select('role')
+          .eq('tenantId', activeTenantId)
+          .eq('userId', userId)
+          .eq('status', 'active')
+          .maybeSingle();
+
+        if (ignore) return;
+        if (error || !data) {
+          setTenantRole(null);
+          return;
+        }
+        setTenantRole(data.role as TenantRole);
+      } catch {
+        if (!ignore) setTenantRole(null);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [client, userId, activeTenantId]);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     if (activeTenantId) {
       window.localStorage.setItem('activeTenantId', activeTenantId);
@@ -129,6 +165,8 @@ export function useActiveTenant() {
   return {
     activeTenantId,
     userProfile,
+    tenantRole,
+    isTenantAdmin,
     isLoading: isUserLoading || isProfileLoading,
   };
 }
