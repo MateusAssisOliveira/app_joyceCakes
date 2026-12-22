@@ -185,7 +185,7 @@ export function InventoryClient() {
     let cancelled = false;
     setMovementsLoading(true);
 
-    getInventoryMovements(null, activeTenantId, { limit: 400 })
+    getInventoryMovements(activeTenantId, { limit: 400 })
       .then((rows) => {
         if (!cancelled) setInventoryMovements(rows);
       })
@@ -247,7 +247,6 @@ export function InventoryClient() {
 
     try {
       await addSupply(
-        null,
         dataToSave,
         { ...financialData, userId: user.uid, tenantId: activeTenantId },
         activeTenantId
@@ -269,10 +268,10 @@ export function InventoryClient() {
 
     try {
       if (viewMode === "active") {
-        await inactivateSupply(null, supplyPendingArchive.id, activeTenantId || undefined);
+        await inactivateSupply(supplyPendingArchive.id, activeTenantId || undefined);
         toast({ title: "Insumo arquivado" });
       } else {
-        await reactivateSupply(null, supplyPendingArchive.id, activeTenantId || undefined);
+        await reactivateSupply(supplyPendingArchive.id, activeTenantId || undefined);
         toast({ title: "Insumo reativado" });
       }
       setArchiveConfirmOpen(false);

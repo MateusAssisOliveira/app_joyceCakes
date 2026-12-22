@@ -1,12 +1,10 @@
 # JoyceCakes Documentation
 
-Documentação central do JoyceCakes.
+Documentação central do Doce Caixa (JoyceCakes).
 
 ## Comece por aqui
 
 - Quickstart: [`./getting-started/quickstart.md`](./getting-started/quickstart.md)
-- Instalação: [`./getting-started/installation.md`](./getting-started/installation.md)
-- Primeiros passos: [`./getting-started/first-steps.md`](./getting-started/first-steps.md)
 
 ## Guias de uso
 
@@ -16,23 +14,13 @@ Documentação central do JoyceCakes.
 - Produtos: [`./user-guide/products.md`](./user-guide/products.md)
 - PDV: [`./user-guide/pos.md`](./user-guide/pos.md)
 
-## Arquitetura
+## Arquitetura e banco
 
-- Estrutura do projeto: [`./architecture/project-structure.md`](./architecture/project-structure.md)
-- Tech stack: [`./architecture/tech-stack.md`](./architecture/tech-stack.md)
 - Design system: [`./architecture/design-system.md`](./architecture/design-system.md)
-
-## Referência
-
-- Troubleshooting: [`./reference/troubleshooting.md`](./reference/troubleshooting.md)
-- Glossário: [`./reference/glossary.md`](./reference/glossary.md)
-- Changelog: [`./reference/changelog.md`](./reference/changelog.md)
+- Temas: [`./TEMAS.md`](./TEMAS.md)
+- Schema Supabase: [`./supabase/APP_SCHEMA.sql`](./supabase/APP_SCHEMA.sql)
 
 ## Suporte
 
 - Issues: [GitHub Issues](https://github.com/MateusAssisOliveira/app_joyceCakes/issues)
 - Sugestões: [Nova issue](https://github.com/MateusAssisOliveira/app_joyceCakes/issues/new)
-
----
-
-Última atualização: 18/02/2026

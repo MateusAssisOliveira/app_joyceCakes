@@ -143,7 +143,7 @@ export function SupplyQuickAddDialog({
 
   useEffect(() => {
     if (isOpen && supply?.id) {
-      getPriceHistory(null, supply.id, activeTenantId || undefined)
+      getPriceHistory(supply.id, activeTenantId || undefined)
         .then((history) => {
           if (history.length > 0) {
             setLastPrice(history[0].costPerUnit);
@@ -328,7 +328,7 @@ export function SupplyQuickAddDialog({
         amount: totalPurchaseCost,
       };
 
-      await updateSupply(null, supply.id, updateData, financialData, activeTenantId || undefined);
+      await updateSupply(supply.id, updateData, financialData, activeTenantId || undefined);
 
       toast({ title: "Estoque atualizado com sucesso!" });
       onSuccess?.();

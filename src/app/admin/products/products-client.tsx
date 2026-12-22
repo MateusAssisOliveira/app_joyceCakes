@@ -129,8 +129,8 @@ export function ProductsClient() {
     if (!selectedProduct) return;
 
     const actionPromise = viewMode === 'active'
-        ? inactivateProduct(null, selectedProduct.id, activeTenantId || undefined)
-        : reactivateProduct(null, selectedProduct.id, activeTenantId || undefined);
+        ? inactivateProduct(selectedProduct.id, activeTenantId || undefined)
+        : reactivateProduct(selectedProduct.id, activeTenantId || undefined);
 
     try {
         await actionPromise;

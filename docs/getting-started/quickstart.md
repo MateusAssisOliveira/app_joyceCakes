@@ -104,9 +104,3 @@ Venda registrada automaticamente no fluxo de caixa!
 ## 🆘 Dúvidas Comuns?
 
 - **Como faço X?** → Leia [User Guide](../user-guide/dashboard.md)
-- **Erro ao..?** → Veja [Troubleshooting](../reference/troubleshooting.md)
-- **Mais detalhes?** → Confira [First Steps](./first-steps.md)
-
----
-
-**Pronto para começar?** → [Próximos Passos](./first-steps.md) 🚀

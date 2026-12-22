@@ -232,7 +232,7 @@ export function RecipeFormDialog({
         suggestedPrice: 0,
       };
 
-      await updateTechnicalSheet(null, recipe.id, dataToUpdate, activeTenantId || undefined);
+      await updateTechnicalSheet(recipe.id, dataToUpdate, activeTenantId || undefined);
 
       toast({ title: "Receita Atualizada!", description: `"${formData.name}" foi atualizada.` });
       onSaveSuccess();

@@ -336,10 +336,10 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
       };
 
       if (product && product.id) {
-        await updateProduct(null, product.id, productData, activeTenantId || undefined);
+        await updateProduct(product.id, productData, activeTenantId || undefined);
         toast({ title: "Produto Atualizado!", description: `"${productName}" foi atualizado.` });
       } else {
-        await addProduct(null, productData, activeTenantId || undefined);
+        await addProduct(productData, activeTenantId || undefined);
         toast({ title: "Produto Adicionado!", description: `"${productName}" foi adicionado ao catálogo.` });
       }
       

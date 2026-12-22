@@ -25,7 +25,7 @@ function ProductsDataLoader() {
     setIsLoading(true);
     setError(null);
 
-    getProducts(null, activeTenantId)
+    getProducts(activeTenantId)
       .then((items) => {
         if (!active) return;
         setProducts(items);

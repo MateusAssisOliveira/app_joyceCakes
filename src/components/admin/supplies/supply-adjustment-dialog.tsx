@@ -72,7 +72,7 @@ export function SupplyAdjustmentDialog({
 
     setBusy(true);
     try {
-      await applySupplyLedgerAbsoluteAdjust(null, supply.id, next, note.trim(), tenantId);
+      await applySupplyLedgerAbsoluteAdjust(supply.id, next, note.trim(), tenantId);
       toast({ title: "Ajuste registrado", description: "Saldo atualizado no histórico." });
       onSuccess?.();
       onOpenChange(false);

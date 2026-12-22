@@ -1,75 +1,19 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseTimestamp, isDateInstance } from "@/lib/timestamp-utils";
 
-const TABLE_NAMES = new Set([
-  "products",
-  "supplies",
-  "technical_sheets",
-  "cash_registers",
-  "financial_movements",
-  "profiles",
-  "tenants",
-  "tenant_members",
-  "supply_price_history",
-  "orders",
-]);
-
-function resolveTableName(collectionName: string) {
-  const normalized = collectionName.replace(/^\/+|\/+$/g, "");
-  if (TABLE_NAMES.has(normalized)) {
-    return { table: normalized, filters: [] as Array<{ column: string; value: string }> };
-  }
-
-  const segments = normalized.split("/");
-  if (segments[0] === "tenants" && segments.length >= 3) {
-    const tenantId = segments[1];
-    const collection = segments[2];
-
-    if (collection === "supplies" && segments[4] === "price_history") {
-      return {
-        table: "supply_price_history",
-        filters: [
-          { column: "tenantId", value: tenantId },
-          { column: "supplyId", value: segments[3] },
-        ],
-      };
-    }
-
-    if (collection === "cash_registers" && segments[4] === "financial_movements") {
-      return {
-        table: "financial_movements",
-        filters: [
-          { column: "tenantId", value: tenantId },
-          { column: "cashRegisterId", value: segments[3] },
-        ],
-      };
-    }
-
-    return {
-      table: collection,
-      filters: [{ column: "tenantId", value: tenantId }],
-    };
-  }
-
-  throw new Error(`Colecao nao suportada para Supabase: ${collectionName}`);
-}
-
-export const setDocumentActive = async (
-  _SupabaseStore: unknown,
-  collectionName: string,
+export const setRecordActive = async (
+  table: "products" | "supplies" | "technical_sheets",
   id: string,
-  isActive: boolean
+  isActive: boolean,
+  tenantId: string
 ): Promise<void> => {
   const client = getSupabaseBrowserClient();
-  const { table, filters } = resolveTableName(collectionName);
+  const { error } = await client
+    .from(table)
+    .update({ isActive })
+    .eq("tenantId", tenantId)
+    .eq("id", id);
 
-  let request = client.from(table).update({ isActive });
-  for (const filter of filters) {
-    request = request.eq(filter.column, filter.value);
-  }
-  request = request.eq("id", id);
-
-  const { error } = await request;
   if (error) {
     throw error;
   }

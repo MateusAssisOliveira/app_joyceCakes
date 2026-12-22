@@ -104,7 +104,7 @@ export default function OperationsPage() {
 
     const loadSupplies = async () => {
       try {
-        const fetchedSupplies = await getSupplies(null, tenantId);
+        const fetchedSupplies = await getSupplies(tenantId);
         if (!active) return;
         setSuppliesData(fetchedSupplies.filter((supply) => supply.isActive !== false));
       } catch (error) {
@@ -128,7 +128,7 @@ export default function OperationsPage() {
 
     const loadCashRegister = async () => {
       try {
-        const fetchedCashRegister = await getCashRegisterById(null, cashRegisterId, tenantId);
+        const fetchedCashRegister = await getCashRegisterById(cashRegisterId, tenantId);
         if (!active) return;
         setActiveCashRegister(fetchedCashRegister);
       } catch (error) {
@@ -151,7 +151,7 @@ export default function OperationsPage() {
 
     const loadMovements = async () => {
       try {
-        const fetchedMovements = await getFinancialMovements(null, activeCashRegister.id, tenantId);
+        const fetchedMovements = await getFinancialMovements(activeCashRegister.id, tenantId);
         if (!active) return;
         setMovementsData(fetchedMovements);
       } catch (error) {

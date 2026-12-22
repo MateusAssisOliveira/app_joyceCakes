@@ -33,7 +33,7 @@ function OrderDataLoader() {
 
       try {
         const [productsResult, orderResult] = await Promise.all([
-          getProducts(null, activeTenantId),
+          getProducts(activeTenantId),
           getOrderById(orderId, activeTenantId),
         ]);
 

@@ -99,7 +99,6 @@ function EditFichaTab({
     setBusy(true);
     try {
       await updateSupply(
-        null,
         supply.id,
         {
           name: name.trim(),
@@ -197,7 +196,7 @@ export function SupplyDetailSheet({
     if (!open || !supplyId || !tenantId || tab !== "mov") return;
     let cancelled = false;
     setMovLoading(true);
-    getInventoryMovements(null, tenantId, { supplyId, limit: 250 })
+    getInventoryMovements(tenantId, { supplyId, limit: 250 })
       .then((rows) => {
         if (!cancelled) setMovements(rows);
       })

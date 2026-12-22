@@ -76,7 +76,7 @@ export function AddMovementDialog({ cashRegister, products }: AddMovementDialogP
 
     setIsProcessing(true);
     try {
-      await addFinancialMovement(null, cashRegister, {
+      await addFinancialMovement(cashRegister, {
         type,
         amount,
         description,

@@ -133,7 +133,7 @@ export const addOrder = async (newOrderData: NewOrderData): Promise<void> => {
     throw new Error("Nenhum caixa aberto encontrado. Abra um caixa antes de registrar uma venda.");
   }
 
-  const products = await getProducts(null, currentTenantId);
+  const products = await getProducts(currentTenantId);
 
   const { totalCost, totalRevenue, normalizedItems, stockAdjustments, available, message } = await processOrderItemsWithPolicy(
     products,
@@ -258,7 +258,7 @@ export const updateOrder = async (
     throw new Error("Pedido nao encontrado para atualizacao.");
   }
 
-  const products = await getProducts(null, currentTenantId);
+  const products = await getProducts(currentTenantId);
   const processed = await processOrderItemsWithPolicy(products, updatedData.items, {
     allowUnknownProducts: true,
   });

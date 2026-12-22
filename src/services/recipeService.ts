@@ -1,10 +1,9 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getTenantCollectionPath, resolveTenantIdOrThrow } from "@/lib/tenant";
+import { resolveTenantIdOrThrow } from "@/lib/tenant";
 import type { TechnicalSheet } from "@/types";
-import { serializeObject, setDocumentActive } from "./utils";
+import { serializeObject, setRecordActive } from "./utils";
 
 export async function addTechnicalSheet(
-  _SupabaseStore: unknown,
   sheetData: Omit<TechnicalSheet, "id" | "createdAt" | "isActive">,
   tenantId?: string
 ): Promise<void> {
@@ -22,7 +21,6 @@ export async function addTechnicalSheet(
 }
 
 export async function updateTechnicalSheet(
-  _SupabaseStore: unknown,
   id: string,
   updatedData: Partial<Omit<TechnicalSheet, "id" | "createdAt" | "isActive">>,
   tenantId?: string
@@ -40,24 +38,22 @@ export async function updateTechnicalSheet(
 }
 
 export async function inactivateTechnicalSheet(
-  _SupabaseStore: unknown,
   id: string,
   tenantId?: string
 ): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "technical_sheets"), id, false);
+  await setRecordActive("technical_sheets", id, false, currentTenantId);
 }
 
 export async function reactivateTechnicalSheet(
-  _SupabaseStore: unknown,
   id: string,
   tenantId?: string
 ): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "technical_sheets"), id, true);
+  await setRecordActive("technical_sheets", id, true, currentTenantId);
 }
 
-export async function getTechnicalSheets(_SupabaseStore: unknown, tenantId?: string): Promise<TechnicalSheet[]> {
+export async function getTechnicalSheets(tenantId?: string): Promise<TechnicalSheet[]> {
   const client = getSupabaseBrowserClient();
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
 

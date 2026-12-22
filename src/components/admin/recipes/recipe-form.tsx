@@ -283,7 +283,7 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
         suggestedPrice: 0,
       };
 
-      await addTechnicalSheet(null, sheetData, activeTenantId || undefined);
+      await addTechnicalSheet(sheetData, activeTenantId || undefined);
 
       toast({
         title: "Receita salva",

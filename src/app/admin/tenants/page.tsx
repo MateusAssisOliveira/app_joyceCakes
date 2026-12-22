@@ -42,7 +42,7 @@ export default function TenantsPage() {
     if (!user) return;
     setIsLoadingTenants(true);
     try {
-      const nextTenants = await listUserTenants(null, user.uid);
+      const nextTenants = await listUserTenants(user.uid);
       setTenants(nextTenants);
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Erro ao carregar tenants', description: error.message });
@@ -64,7 +64,7 @@ export default function TenantsPage() {
       }
       setIsLoadingMembers(true);
       try {
-        const list = await getTenantMembers(null, activeTenantId);
+        const list = await getTenantMembers(activeTenantId);
         setMembers(list);
       } catch (error: any) {
         toast({ variant: 'destructive', title: 'Erro ao carregar membros', description: error.message });
@@ -86,7 +86,7 @@ export default function TenantsPage() {
 
     setIsCreatingTenant(true);
     try {
-      await createTenant(null, user, normalizedName);
+      await createTenant(user, normalizedName);
       setNewTenantName('');
       await reloadTenants();
       toast({ title: 'Tenant criado', description: `"${normalizedName}" foi criado com sucesso.` });
@@ -101,7 +101,7 @@ export default function TenantsPage() {
   const handleSwitchTenant = async (tenantId: string) => {
     if (!user) return;
     try {
-      await switchActiveTenant(null, user.uid, tenantId);
+      await switchActiveTenant(user.uid, tenantId);
       toast({ title: 'Tenant ativo atualizado' });
       router.refresh();
     } catch (error: any) {
@@ -119,9 +119,9 @@ export default function TenantsPage() {
 
     setIsInviting(true);
     try {
-      await inviteTenantMemberByUid(null, activeTenantId, normalizedUserId, inviteRole);
+      await inviteTenantMemberByUid(activeTenantId, normalizedUserId, inviteRole);
       setInviteUserId('');
-      const list = await getTenantMembers(null, activeTenantId);
+      const list = await getTenantMembers(activeTenantId);
       setMembers(list);
       toast({ title: 'Membro adicionado', description: `UID ${normalizedUserId} agora faz parte do tenant.` });
     } catch (error: any) {

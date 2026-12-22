@@ -1,12 +1,11 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { ProductCsvImportRow } from "@/lib/product-csv";
 import { normalizeStockUnitType } from "@/lib/stock-units";
-import { getTenantCollectionPath, resolveTenantIdOrThrow } from "@/lib/tenant";
+import { resolveTenantIdOrThrow } from "@/lib/tenant";
 import type { Product } from "@/types";
-import { serializeObject, setDocumentActive } from "./utils";
+import { serializeObject, setRecordActive } from "./utils";
 
 export async function addProduct(
-  _SupabaseStore: unknown,
   productData: Partial<Omit<Product, "id" | "createdAt" | "isActive">>,
   tenantId?: string
 ): Promise<void> {
@@ -24,7 +23,6 @@ export async function addProduct(
 }
 
 export async function updateProduct(
-  _SupabaseStore: unknown,
   id: string,
   updatedData: Partial<Omit<Product, "id" | "createdAt" | "isActive">>,
   tenantId?: string
@@ -41,17 +39,17 @@ export async function updateProduct(
   if (error) throw error;
 }
 
-export async function inactivateProduct(_SupabaseStore: unknown, id: string, tenantId?: string): Promise<void> {
+export async function inactivateProduct(id: string, tenantId?: string): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "products"), id, false);
+  await setRecordActive("products", id, false, currentTenantId);
 }
 
-export async function reactivateProduct(_SupabaseStore: unknown, id: string, tenantId?: string): Promise<void> {
+export async function reactivateProduct(id: string, tenantId?: string): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "products"), id, true);
+  await setRecordActive("products", id, true, currentTenantId);
 }
 
-export async function getProducts(_SupabaseStore: unknown, tenantId?: string): Promise<Product[]> {
+export async function getProducts(tenantId?: string): Promise<Product[]> {
   const client = getSupabaseBrowserClient();
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
 

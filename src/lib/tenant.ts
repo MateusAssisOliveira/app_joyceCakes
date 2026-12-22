@@ -1,11 +1,3 @@
-export type TenantScopedCollection =
-  | "products"
-  | "supplies"
-  | "technical_sheets"
-  | "financial_categories"
-  | "orders"
-  | "cash_registers";
-
 export const resolveTenantId = (tenantId?: string | null): string | null => {
   const normalized = tenantId?.trim();
   if (normalized) return normalized;
@@ -29,8 +21,3 @@ export const resolveTenantIdOrThrow = (tenantId?: string | null): string => {
   }
   return resolved;
 };
-
-export const getTenantCollectionPath = (
-  tenantId: string,
-  collectionName: TenantScopedCollection
-): string => `tenants/${tenantId}/${collectionName}`;

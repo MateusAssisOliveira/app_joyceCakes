@@ -1,9 +1,9 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { toDate } from "@/lib/timestamp-utils";
-import { getTenantCollectionPath, resolveTenantIdOrThrow } from "@/lib/tenant";
+import { resolveTenantIdOrThrow } from "@/lib/tenant";
 import type { CashRegister, InventoryMovement, PriceVariation, Supply } from "@/types";
 import { addFinancialMovement } from "./financialMovementService";
-import { serializeObject, setDocumentActive } from "./utils";
+import { serializeObject, setRecordActive } from "./utils";
 
 type FinancialRegistrationData = {
   shouldRegister: boolean;
@@ -57,7 +57,6 @@ async function addPriceHistoryEntry(
 }
 
 export async function addSupply(
-  _SupabaseStore: unknown,
   supplyData: Omit<Supply, "id" | "createdAt" | "isActive">,
   financialData?: FinancialRegistrationData,
   tenantId?: string
@@ -111,7 +110,6 @@ export async function addSupply(
     }
 
     await addFinancialMovement(
-      null,
       activeCashRegister,
       {
         type: "expense",
@@ -128,15 +126,13 @@ export async function addSupply(
 }
 
 export async function addSuppliesInBatch(
-  _SupabaseStore: unknown,
   suppliesData: Omit<Supply, "id" | "createdAt" | "isActive">[],
   tenantId?: string
 ) {
-  await Promise.all(suppliesData.map((supply) => addSupply(null, supply, undefined, tenantId)));
+  await Promise.all(suppliesData.map((supply) => addSupply(supply, undefined, tenantId)));
 }
 
 export async function updateSupply(
-  _SupabaseStore: unknown,
   id: string,
   updatedData: Partial<Omit<Supply, "id" | "createdAt" | "isActive">>,
   financialData?: FinancialRegistrationData,
@@ -226,7 +222,6 @@ export async function updateSupply(
     }
 
     await addFinancialMovement(
-      null,
       activeCashRegister,
       {
         type: "expense",
@@ -242,7 +237,6 @@ export async function updateSupply(
 
 /** Corrige saldo via ledger (ADJUSTMENT) até o valor alvo na unidade do cadastro. */
 export async function applySupplyLedgerAbsoluteAdjust(
-  _SupabaseStore: unknown,
   supplyId: string,
   newStockAbsolute: number,
   note: string,
@@ -277,17 +271,17 @@ export async function applySupplyLedgerAbsoluteAdjust(
   if (rpcError) throw rpcError;
 }
 
-export async function inactivateSupply(_SupabaseStore: unknown, id: string, tenantId?: string): Promise<void> {
+export async function inactivateSupply(id: string, tenantId?: string): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "supplies"), id, false);
+  await setRecordActive("supplies", id, false, currentTenantId);
 }
 
-export async function reactivateSupply(_SupabaseStore: unknown, id: string, tenantId?: string): Promise<void> {
+export async function reactivateSupply(id: string, tenantId?: string): Promise<void> {
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
-  await setDocumentActive(null, getTenantCollectionPath(currentTenantId, "supplies"), id, true);
+  await setRecordActive("supplies", id, true, currentTenantId);
 }
 
-export async function getSupplies(_SupabaseStore: unknown, tenantId?: string): Promise<Supply[]> {
+export async function getSupplies(tenantId?: string): Promise<Supply[]> {
   const client = getSupabaseBrowserClient();
   const currentTenantId = resolveTenantIdOrThrow(tenantId);
 
@@ -298,7 +292,6 @@ export async function getSupplies(_SupabaseStore: unknown, tenantId?: string): P
 }
 
 export async function getInventoryMovements(
-  _SupabaseStore: unknown,
   tenantId?: string,
   opts?: { supplyId?: string; limit?: number }
 ): Promise<InventoryMovement[]> {
@@ -323,7 +316,6 @@ export async function getInventoryMovements(
 }
 
 export async function getPriceHistory(
-  _SupabaseStore: unknown,
   supplyId: string,
   tenantId?: string
 ): Promise<PriceVariation[]> {

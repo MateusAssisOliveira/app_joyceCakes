@@ -48,7 +48,7 @@ export function CashFlowHeader({ register, finalBalance }: CashFlowHeaderProps) 
 
     setIsClosing(true);
     try {
-      await closeCashRegister(null, user.uid, register.id, safeCountedBalance, activeTenantId || undefined);
+      await closeCashRegister(user.uid, register.id, safeCountedBalance, activeTenantId || undefined);
       toast({
         title: 'Caixa Fechado',
         description: `Fechado com saldo informado: ${safeCountedBalance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,

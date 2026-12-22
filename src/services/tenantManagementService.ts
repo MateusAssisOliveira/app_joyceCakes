@@ -8,7 +8,6 @@ type TenantUser = {
 };
 
 export async function createTenant(
-  SupabaseStore: unknown,
   user: TenantUser,
   tenantName: string
 ): Promise<string> {
@@ -42,21 +41,19 @@ export async function createTenant(
   });
   if (memberError) throw memberError;
 
-  await updateUserProfile(SupabaseStore, userId, { activeTenantId: tenant.id });
+  await updateUserProfile(userId, { activeTenantId: tenant.id });
 
   return tenant.id;
 }
 
 export async function switchActiveTenant(
-  SupabaseStore: unknown,
   userId: string,
   tenantId: string
 ): Promise<void> {
-  await updateUserProfile(SupabaseStore, userId, { activeTenantId: tenantId });
+  await updateUserProfile(userId, { activeTenantId: tenantId });
 }
 
 export async function inviteTenantMemberByUid(
-  _SupabaseStore: unknown,
   tenantId: string,
   targetUserId: string,
   role: TenantRole
@@ -77,7 +74,7 @@ export async function inviteTenantMemberByUid(
   if (error) throw error;
 }
 
-export async function listUserTenants(_SupabaseStore: unknown, userId: string): Promise<Tenant[]> {
+export async function listUserTenants(userId: string): Promise<Tenant[]> {
   const client = getSupabaseBrowserClient();
   const { data, error } = await client
     .from("tenant_members")
@@ -96,7 +93,7 @@ export async function listUserTenants(_SupabaseStore: unknown, userId: string): 
   }));
 }
 
-export async function getTenantMembers(_SupabaseStore: unknown, tenantId: string): Promise<TenantMember[]> {
+export async function getTenantMembers(tenantId: string): Promise<TenantMember[]> {
   const client = getSupabaseBrowserClient();
   const { data, error } = await client
     .from("tenant_members")

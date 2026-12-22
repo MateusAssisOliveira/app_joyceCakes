@@ -37,7 +37,7 @@ export function OpenCashRegisterDialog({ user }: OpenCashRegisterDialogProps) {
 
     setIsProcessing(true);
     try {
-      await openCashRegister(null, user.uid, initialBalance, activeTenantId || undefined);
+      await openCashRegister(user.uid, initialBalance, activeTenantId || undefined);
       toast({ title: 'Caixa aberto', description: 'Voce ja pode registrar movimentacoes.' });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Erro ao abrir caixa', description: error.message });

@@ -99,7 +99,7 @@ export function SupplyImportDialog({ isOpen, onClose, onSuccess, defaultType }: 
             }
             
             try {
-                await addSuppliesInBatch(null, suppliesToImport, activeTenantId || undefined);
+                await addSuppliesInBatch(suppliesToImport, activeTenantId || undefined);
                 onSuccess();
             } catch (error: any) {
                 console.error("Erro ao importar em massa:", error);

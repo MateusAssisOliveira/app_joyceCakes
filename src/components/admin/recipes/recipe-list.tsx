@@ -74,10 +74,10 @@ export function RecipeList({ isLoading, recipes, onEditRecipe, onUpdate }: Recip
         
         try {
             if (viewMode === 'active') {
-                await inactivateTechnicalSheet(null, selectedRecipe.id, activeTenantId || undefined);
+                await inactivateTechnicalSheet(selectedRecipe.id, activeTenantId || undefined);
                 toast({ title: "Receita Arquivada!" });
             } else {
-                await reactivateTechnicalSheet(null, selectedRecipe.id, activeTenantId || undefined);
+                await reactivateTechnicalSheet(selectedRecipe.id, activeTenantId || undefined);
                 toast({ title: "Receita Reativada!" });
             }
             setSelectedRecipeId(null);
