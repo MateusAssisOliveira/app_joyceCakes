@@ -115,7 +115,7 @@ Toda a operação segue **6 elos**:
 
 | Fase | Foco | Status |
 |---|---|---|
-| **Fase 1 — Integridade Crítica** | RPCs atômicas de pedidos, estoque híbrido `track_stock`, vendas com caixa aberto ou fechado (`pending`/`paid`/`refunded`), remoção de CMV do caixa, realtime no PDV, permissões reais por `role` | **Em execução** |
-| **Fase 2 — Reestruturação de Páginas** | Dashboard real, unificação de Relatório em `/admin/inventory`, unificação de Margens/Simulador em `/admin/products`, remoção de `/admin/operations` e `/admin/calculator`, rename `/admin/tenants` → `/admin/settings` | Pendente |
+| **Fase 1 — Integridade Crítica** | RPCs atômicas de pedidos, estoque híbrido `track_stock`, vendas com caixa aberto ou fechado (`pending`/`paid`/`refunded`), remoção de CMV do caixa, realtime no PDV, permissões reais por `role` | **Concluída** |
+| **Fase 2 — Reestruturação de Páginas** | Dashboard real, unificação de Relatório em `/admin/inventory`, unificação de Margens/Simulador em `/admin/products`, remoção de `/admin/operations` e `/admin/calculator`, rename `/admin/tenants` → `/admin/settings` | **Concluída** |
 | **Fase 3 — Domínio & Custos Precisos** | `yield_quantity` + `yield_unit` estruturados em receitas, padronização `g`/`ml`/`un`, recálculo automático de custos, ação **Registrar Produção** baixando insumos | Pendente |
 | **Fase 4 — Qualidade & Validação** | Schemas Zod centralizados com React Hook Form, separação visual Caixa Real × DRE no Financeiro | Pendente |

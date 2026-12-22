@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, BarChart3, FileSpreadsheet } from "lucide-react";
+import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, FileSpreadsheet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { inactivateProduct, reactivateProduct } from "@/services";
 import type { Product, TechnicalSheet, Supply } from "@/types";
@@ -52,7 +52,9 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ProductForm } from "@/components/admin/products/product-form";
 import { ProductImportExportDialog } from "@/components/admin/products/product-import-export-dialog";
-import Link from "next/link";
+import { MarginAnalysis } from "@/components/admin/products/margin-analysis";
+import { PriceSimulatorTab } from "@/components/admin/products/price-simulator-tab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
 export function ProductsClient() {
@@ -143,7 +145,15 @@ export function ProductsClient() {
   }, [selectedProduct, viewMode, toast, activeTenantId]);
 
   return (
-    <div className="w-full h-full flex flex-col">
+    <div className="w-full h-full flex flex-col gap-4">
+      <Tabs defaultValue="catalog" className="w-full flex-1 flex flex-col min-h-0 gap-4">
+        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex self-start">
+          <TabsTrigger value="catalog">Catálogo</TabsTrigger>
+          <TabsTrigger value="margins">Análise de Margens</TabsTrigger>
+          <TabsTrigger value="simulator">Simulador de Preço</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="catalog" className="mt-0 flex-1 flex flex-col min-h-0 data-[state=inactive]:hidden">
       <Card className="w-full flex-1 flex flex-col min-h-0">
         <CardHeader>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -153,12 +163,6 @@ export function ProductsClient() {
               </div>
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
                 <Button onClick={() => handleOpenFormDialog(null)} className="w-full sm:w-auto"><PlusCircle className="mr-2 h-4 w-4" />Adicionar</Button>
-                <Button variant="outline" asChild className="w-full sm:w-auto">
-                  <Link href="/admin/products/margin-analysis">
-                    <BarChart3 className="mr-2 h-4 w-4" />
-                    Análise de Margens
-                  </Link>
-                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -301,6 +305,29 @@ export function ProductsClient() {
             )}
           </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="margins" className="mt-0 flex-1 data-[state=inactive]:hidden">
+          {isLoading ? (
+            <div className="flex h-48 items-center justify-center">
+              <Loader className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : !products || products.length === 0 ? (
+            <Card className="flex h-48 items-center justify-center">
+              <div className="text-center text-muted-foreground">
+                <p>Nenhum produto encontrado</p>
+                <p className="text-sm">Cadastre produtos na aba Catálogo para ver a análise de margem.</p>
+              </div>
+            </Card>
+          ) : (
+            <MarginAnalysis products={products} />
+          )}
+        </TabsContent>
+
+        <TabsContent value="simulator" className="mt-0 flex-1 data-[state=inactive]:hidden">
+          <PriceSimulatorTab supplies={supplies || []} products={products || []} />
+        </TabsContent>
+      </Tabs>
       
       <Dialog open={isFormDialogOpen} onOpenChange={setIsFormDialogOpen}>
         <DialogContent className="w-[90vw] max-w-[90vw] h-[90vh] flex flex-col p-0 gap-0">

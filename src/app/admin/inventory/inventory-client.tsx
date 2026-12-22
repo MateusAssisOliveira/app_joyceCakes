@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
-import Link from "next/link";
 import { useCurrentUser, useSupabaseCollection } from "@/supabase";
 import { inactivateSupply, reactivateSupply, addSupply, getInventoryMovements } from "@/services";
 import {
@@ -12,7 +11,6 @@ import {
   CardTitle,
   CardContent,
   CardDescription,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   AlertDialog,
@@ -31,9 +29,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader, ArrowRight } from "lucide-react";
+import { Search, Loader } from "lucide-react";
 import type { InventoryMovement, Supply } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,6 +44,7 @@ import { SupplyTable } from "@/components/admin/supplies/supply-table";
 import { SupplyDetailSheet } from "@/components/admin/supplies/supply-detail-sheet";
 import { SupplyAdjustmentDialog } from "@/components/admin/supplies/supply-adjustment-dialog";
 import { InventoryMovementsTable } from "@/components/admin/supplies/inventory-movements-table";
+import { SupplyReportTab } from "@/components/admin/supplies/supply-report-tab";
 import Papa from "papaparse";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 
@@ -99,7 +97,7 @@ export function InventoryClient() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"active" | "archived">("active");
   const [activeTab, setActiveTab] = useState<"all" | "ingredient" | "packaging">("all");
-  const [inventorySection, setInventorySection] = useState<"items" | "movements">("items");
+  const [inventorySection, setInventorySection] = useState<"items" | "movements" | "report">("items");
   const [inventoryMovements, setInventoryMovements] = useState<InventoryMovement[]>([]);
   const [movementsLoading, setMovementsLoading] = useState(false);
   const { toast } = useToast();
@@ -377,12 +375,13 @@ export function InventoryClient() {
         <CardContent className="flex-1 flex flex-col min-h-0">
           <Tabs
             value={inventorySection}
-            onValueChange={(v) => setInventorySection(v as "items" | "movements")}
+            onValueChange={(v) => setInventorySection(v as "items" | "movements" | "report")}
             className="flex flex-col flex-1 min-h-0 gap-4"
           >
-            <TabsList className="w-full sm:w-auto shrink-0">
+            <TabsList className="w-full sm:w-auto shrink-0 grid grid-cols-3 sm:inline-flex">
               <TabsTrigger value="items">Lista</TabsTrigger>
-              <TabsTrigger value="movements">Todas as movimentações</TabsTrigger>
+              <TabsTrigger value="movements">Movimentações</TabsTrigger>
+              <TabsTrigger value="report">Relatório</TabsTrigger>
             </TabsList>
             <TabsContent value="items" className="flex flex-col flex-1 min-h-0 mt-0 data-[state=inactive]:hidden">
               <Alert className="mb-4 shrink-0 py-3">
@@ -415,16 +414,11 @@ export function InventoryClient() {
                 isLoading={movementsLoading}
               />
             </TabsContent>
+            <TabsContent value="report" className="flex flex-col flex-1 min-h-0 mt-0 data-[state=inactive]:hidden">
+              <SupplyReportTab supplies={allSupplies || []} isLoading={isLoading} />
+            </TabsContent>
           </Tabs>
         </CardContent>
-        <CardFooter className="flex justify-start w-full border-t pt-4">
-          <Button variant="outline" asChild>
-            <Link href="/admin/supplies/report">
-              Ver relatório
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </CardFooter>
       </Card>
 
       <SupplyDetailSheet

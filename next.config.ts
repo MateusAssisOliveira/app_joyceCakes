@@ -13,6 +13,17 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: '/admin/operations', destination: '/admin/dashboard', permanent: false },
+      { source: '/admin/calculator', destination: '/admin/products', permanent: false },
+      { source: '/admin/products/margin-analysis', destination: '/admin/products', permanent: false },
+      { source: '/admin/supplies/report', destination: '/admin/inventory', permanent: false },
+      { source: '/admin/tenants', destination: '/admin/settings', permanent: false },
+      { source: '/products', destination: '/admin/products', permanent: false },
+      { source: '/produtos', destination: '/admin/products', permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {
