@@ -154,3 +154,49 @@ export async function bulkImportProducts(
 
   return { inserted: toInsert.length, updated: toUpdate.length };
 }
+
+export type RegisterProductionResult = {
+  produced: number;
+  new_stock: number;
+  deducted_supplies_count: number;
+  auto_deduct_applied: boolean;
+};
+
+export async function registerProduction(
+  productId: string,
+  quantity: number,
+  options?: {
+    note?: string;
+    deductSupplies?: boolean;
+    tenantId?: string;
+  }
+): Promise<RegisterProductionResult> {
+  const client = getSupabaseBrowserClient();
+  const currentTenantId = resolveTenantIdOrThrow(options?.tenantId);
+
+  const { data, error } = await client.rpc("register_production_atomic", {
+    p_tenant_id: currentTenantId,
+    p_product_id: productId,
+    p_quantity: Math.round(quantity),
+    p_note: options?.note ?? "",
+    p_deduct_supplies:
+      options?.deductSupplies === undefined ? null : options.deductSupplies,
+  });
+
+  if (error) throw error;
+  return data as RegisterProductionResult;
+}
+
+export async function recalculateTenantCosts(
+  tenantId?: string
+): Promise<{ sheets_updated: number; products_updated: number }> {
+  const client = getSupabaseBrowserClient();
+  const currentTenantId = resolveTenantIdOrThrow(tenantId);
+
+  const { data, error } = await client.rpc("recalculate_tenant_costs", {
+    p_tenant_id: currentTenantId,
+  });
+
+  if (error) throw error;
+  return data as { sheets_updated: number; products_updated: number };
+}

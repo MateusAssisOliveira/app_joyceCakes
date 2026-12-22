@@ -1,13 +1,31 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSupabase } from '@/supabase';
-import type { TenantRole, UserProfile } from '@/types';
+import type { TenantRole, TenantSettings, UserProfile } from '@/types';
+
+export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
+  operation_mode: 'beginner',
+  auto_deduct_supplies_on_production: false,
+  auto_recalculate_costs: true,
+};
+
+function normalizeSettings(raw: unknown): TenantSettings {
+  if (!raw || typeof raw !== 'object') return DEFAULT_TENANT_SETTINGS;
+  const obj = raw as Partial<TenantSettings>;
+  return {
+    operation_mode: obj.operation_mode === 'professional' ? 'professional' : 'beginner',
+    auto_deduct_supplies_on_production: Boolean(obj.auto_deduct_supplies_on_production),
+    auto_recalculate_costs:
+      obj.auto_recalculate_costs === undefined ? true : Boolean(obj.auto_recalculate_costs),
+  };
+}
 
 export function useActiveTenant() {
   const { client, user, isLoading: isUserLoading } = useSupabase();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [tenantRole, setTenantRole] = useState<TenantRole | null>(null);
+  const [tenantSettings, setTenantSettings] = useState<TenantSettings>(DEFAULT_TENANT_SETTINGS);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [hasTriedBackfill, setHasTriedBackfill] = useState(false);
   const [storedTenantId, setStoredTenantId] = useState<string | null>(null);
@@ -60,24 +78,24 @@ export function useActiveTenant() {
           if (!hasTriedBackfill) {
             setHasTriedBackfill(true);
             try {
-              await client.rpc("ensure_profile_and_tenant");
+              await client.rpc('ensure_profile_and_tenant');
               const retry = await client
-                .from("profiles")
-                .select("user_id,email,name,active_tenant_id,active_cash_register_id")
-                .eq("user_id", userId)
+                .from('profiles')
+                .select('user_id,email,name,active_tenant_id,active_cash_register_id')
+                .eq('user_id', userId)
                 .maybeSingle();
               if (!retry.error && retry.data) {
                 setUserProfile({
                   id: retry.data.user_id,
-                  email: retry.data.email ?? safeUser.email ?? "",
-                  name: retry.data.name ?? safeUser.user_metadata?.name ?? "",
+                  email: retry.data.email ?? safeUser.email ?? '',
+                  name: retry.data.name ?? safeUser.user_metadata?.name ?? '',
                   activeTenantId: retry.data.active_tenant_id ?? null,
                   activeCashRegisterId: retry.data.active_cash_register_id ?? null,
                 });
                 return;
               }
             } catch (err) {
-              console.error("Falha ao rodar backfill de profile/tenant:", err);
+              console.error('Falha ao rodar backfill de profile/tenant:', err);
             }
           }
 
@@ -119,31 +137,62 @@ export function useActiveTenant() {
     };
   }, [client, hasTriedBackfill, user, userId]);
 
+  const refreshTenantSettings = useCallback(async () => {
+    if (!activeTenantId) {
+      setTenantSettings(DEFAULT_TENANT_SETTINGS);
+      return;
+    }
+
+    try {
+      const { data, error } = await client
+        .from('tenants')
+        .select('settings')
+        .eq('id', activeTenantId)
+        .maybeSingle();
+
+      if (error || !data) {
+        setTenantSettings(DEFAULT_TENANT_SETTINGS);
+        return;
+      }
+
+      setTenantSettings(normalizeSettings(data.settings));
+    } catch {
+      setTenantSettings(DEFAULT_TENANT_SETTINGS);
+    }
+  }, [activeTenantId, client]);
+
   useEffect(() => {
     let ignore = false;
     if (!userId || !activeTenantId) {
       setTenantRole(null);
+      setTenantSettings(DEFAULT_TENANT_SETTINGS);
       return;
     }
 
     (async () => {
       try {
-        const { data, error } = await client
-          .from('tenant_members')
-          .select('role')
-          .eq('tenantId', activeTenantId)
-          .eq('userId', userId)
-          .eq('status', 'active')
-          .maybeSingle();
+        const [{ data: memberData, error: memberError }, { data: tenantData, error: tenantError }] =
+          await Promise.all([
+            client
+              .from('tenant_members')
+              .select('role')
+              .eq('tenantId', activeTenantId)
+              .eq('userId', userId)
+              .eq('status', 'active')
+              .maybeSingle(),
+            client.from('tenants').select('settings').eq('id', activeTenantId).maybeSingle(),
+          ]);
 
         if (ignore) return;
-        if (error || !data) {
-          setTenantRole(null);
-          return;
-        }
-        setTenantRole(data.role as TenantRole);
+        setTenantRole(!memberError && memberData ? (memberData.role as TenantRole) : null);
+        setTenantSettings(
+          !tenantError && tenantData ? normalizeSettings(tenantData.settings) : DEFAULT_TENANT_SETTINGS
+        );
       } catch {
-        if (!ignore) setTenantRole(null);
+        if (!ignore) {
+          setTenantRole(null);
+          setTenantSettings(DEFAULT_TENANT_SETTINGS);
+        }
       }
     })();
 
@@ -167,6 +216,8 @@ export function useActiveTenant() {
     userProfile,
     tenantRole,
     isTenantAdmin,
+    tenantSettings,
+    refreshTenantSettings,
     isLoading: isUserLoading || isProfileLoading,
   };
 }

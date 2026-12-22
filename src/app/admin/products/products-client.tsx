@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, FileSpreadsheet } from "lucide-react";
+import { PlusCircle, Trash2, Search, Loader, Pencil, ArchiveRestore, Link as LinkIcon, Link2Off, FileSpreadsheet, ChefHat } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { inactivateProduct, reactivateProduct } from "@/services";
 import type { Product, TechnicalSheet, Supply } from "@/types";
@@ -54,6 +54,7 @@ import { ProductForm } from "@/components/admin/products/product-form";
 import { ProductImportExportDialog } from "@/components/admin/products/product-import-export-dialog";
 import { MarginAnalysis } from "@/components/admin/products/margin-analysis";
 import { PriceSimulatorTab } from "@/components/admin/products/price-simulator-tab";
+import { RegisterProductionDialog } from "@/components/admin/products/register-production-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
@@ -65,9 +66,10 @@ export function ProductsClient() {
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
   const [viewMode, setViewMode] = useState<"active" | "archived">("active");
   const [importExportOpen, setImportExportOpen] = useState(false);
+  const [productionProduct, setProductionProduct] = useState<Product | null>(null);
   const { toast } = useToast();
 
-  const { activeTenantId } = useActiveTenant();
+  const { activeTenantId, tenantSettings } = useActiveTenant();
 
   const tenantFilter = useMemo(
     () => (activeTenantId ? [{ column: "tenantId", value: activeTenantId }] : []),
@@ -174,6 +176,17 @@ export function ProductsClient() {
                   CSV
                 </Button>
                 <Button variant="outline" onClick={() => selectedProduct && handleOpenFormDialog(selectedProduct)} disabled={!selectedProduct} className="w-full sm:w-auto"><Pencil className="mr-2 h-4 w-4" />Editar</Button>
+                {viewMode === "active" && (
+                  <Button
+                    variant="outline"
+                    onClick={() => selectedProduct && setProductionProduct(selectedProduct)}
+                    disabled={!selectedProduct}
+                    className="w-full sm:w-auto"
+                  >
+                    <ChefHat className="mr-2 h-4 w-4" />
+                    Produção
+                  </Button>
+                )}
                 <Button 
                   variant="destructive" 
                   onClick={() => setIsConfirmDialogOpen(true)}
@@ -350,6 +363,16 @@ export function ProductsClient() {
         onOpenChange={setImportExportOpen}
         products={products ?? []}
         tenantId={activeTenantId}
+      />
+
+      <RegisterProductionDialog
+        open={Boolean(productionProduct)}
+        onOpenChange={(open) => !open && setProductionProduct(null)}
+        product={productionProduct}
+        supplies={supplies || []}
+        sheets={sheets}
+        tenantId={activeTenantId}
+        autoDeductDefault={tenantSettings.auto_deduct_supplies_on_production}
       />
 
        <AlertDialog open={isConfirmDialogOpen} onOpenChange={setIsConfirmDialogOpen}>

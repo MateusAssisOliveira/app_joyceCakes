@@ -1,5 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { Tenant, TenantMember, TenantRole } from "@/types";
+import type { Tenant, TenantMember, TenantRole, TenantSettings } from "@/types";
 import { updateUserProfile } from "./userService";
 
 type TenantUser = {
@@ -110,4 +110,17 @@ export async function getTenantMembers(tenantId: string): Promise<TenantMember[]
     createdAt: member.createdAt,
     updatedAt: member.updatedAt,
   }));
+}
+
+export async function updateTenantSettings(
+  tenantId: string,
+  settings: TenantSettings
+): Promise<void> {
+  const client = getSupabaseBrowserClient();
+  const { error } = await client
+    .from("tenants")
+    .update({ settings, updatedAt: new Date().toISOString() })
+    .eq("id", tenantId);
+
+  if (error) throw error;
 }

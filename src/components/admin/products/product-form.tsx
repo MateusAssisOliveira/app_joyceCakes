@@ -201,8 +201,12 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
       else unit = supply.unit;
     } else {
       const sheet = item as TechnicalSheet;
-      const yieldMatch = sheet.yield.match(/[a-zA-Z]+/);
-      unit = yieldMatch ? yieldMatch[0] : 'g';
+      if (sheet.yield_unit) {
+        unit = sheet.yield_unit;
+      } else {
+        const yieldMatch = (sheet.yield || '').match(/[a-zA-Z]+/);
+        unit = yieldMatch ? yieldMatch[0] : 'g';
+      }
     }
 
     const newComponent: Omit<TechnicalSheetComponent, 'lossFactor'> = {
@@ -241,13 +245,16 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
 
     } else {
       const sheet = sheets.find(s => s.id === component.componentId);
-      if (!sheet || !sheet.yield) return 0;
+      if (!sheet) return 0;
 
-      const yieldAmount = parseFloat(sheet.yield.replace(/[^0-9,.]/g, '').replace(',', '.'));
+      const yieldAmount =
+        sheet.yield_quantity && sheet.yield_quantity > 0
+          ? sheet.yield_quantity
+          : parseFloat((sheet.yield || '').replace(/[^0-9,.]/g, '').replace(',', '.'));
       if (isNaN(yieldAmount) || yieldAmount === 0) return 0;
 
-      const costPerGramOfSheet = sheet.totalCost / yieldAmount;
-      rawCost = component.quantity * costPerGramOfSheet;
+      const costPerBaseUnitOfSheet = sheet.totalCost / yieldAmount;
+      rawCost = component.quantity * costPerBaseUnitOfSheet;
     }
     return rawCost;
   }, [supplies, sheets]);

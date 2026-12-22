@@ -4,10 +4,19 @@ export type DateLike = string | Date | TimestampLike;
 
 export type TenantRole = "owner" | "admin" | "staff";
 
+export type OperationMode = "beginner" | "professional";
+
+export type TenantSettings = {
+  operation_mode: OperationMode;
+  auto_deduct_supplies_on_production: boolean;
+  auto_recalculate_costs: boolean;
+};
+
 export type Tenant = {
   id: string;
   name: string;
   ownerUserId: string;
+  settings?: TenantSettings;
   createdAt?: DateLike;
   updatedAt?: DateLike;
 };
@@ -150,6 +159,8 @@ export type TechnicalSheet = {
   components: TechnicalSheetComponent[];
   steps: string;
   yield: string;
+  yield_quantity?: number | null;
+  yield_unit?: "g" | "ml" | "un" | null;
   totalCost: number;
   createdAt?: DateLike;
   isActive: boolean;
@@ -187,7 +198,7 @@ export type SupplyInventoryMovementType =
 export type InventoryMovement = {
   id: string;
   tenantId: string;
-  item_type: "supply";
+  item_type: "supply" | "product";
   supplyId: string | null;
   productId: string | null;
   movement_type: SupplyInventoryMovementType;

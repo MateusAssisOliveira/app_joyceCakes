@@ -149,8 +149,33 @@ export function RecipeList({ isLoading, recipes, onEditRecipe, onUpdate }: Recip
                           </div>
                            <div className="flex justify-between">
                             <span className="text-muted-foreground">Rendimento:</span>
-                            <span className="font-medium">{recipe.yield}</span>
+                            <span className="font-medium">
+                              {recipe.yield_quantity && recipe.yield_unit
+                                ? `${recipe.yield_quantity} ${recipe.yield_unit}`
+                                : recipe.yield}
+                            </span>
                           </div>
+                          {(() => {
+                            const y =
+                              recipe.yield_quantity && recipe.yield_quantity > 0
+                                ? recipe.yield_quantity
+                                : parseFloat((recipe.yield || "").replace(/[^0-9,.]/g, "").replace(",", "."));
+                            const u = recipe.yield_unit || "un";
+                            if (!Number.isFinite(y) || y <= 0) return null;
+                            return (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Custo/{u}:</span>
+                                <span className="font-medium text-primary">
+                                  {(recipe.totalCost / y).toLocaleString("pt-BR", {
+                                    style: "currency",
+                                    currency: "BRL",
+                                    minimumFractionDigits: 4,
+                                    maximumFractionDigits: 4,
+                                  })}
+                                </span>
+                              </div>
+                            );
+                          })()}
                         </CardContent>
                       </Card>
                     </div>

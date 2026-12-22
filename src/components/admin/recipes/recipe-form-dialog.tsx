@@ -19,6 +19,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader, PlusCircle, Search, Trash2 } from "lucide-react";
@@ -65,6 +72,8 @@ export function RecipeFormDialog({
 }: RecipeFormDialogProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [formData, setFormData] = useState<Partial<Omit<TechnicalSheet, "id" | "createdAt" | "isActive">>>({});
+  const [yieldQuantityInput, setYieldQuantityInput] = useState("");
+  const [yieldUnit, setYieldUnit] = useState<"g" | "ml" | "un">("g");
   const [components, setComponents] = useState<TechnicalSheetComponent[]>([]);
   const [isAddIngredientOpen, setIsAddIngredientOpen] = useState(false);
   const [ingredientSearch, setIngredientSearch] = useState("");
@@ -106,8 +115,27 @@ export function RecipeFormDialog({
         lossFactor: recipe.lossFactor || 0,
         totalCost: recipe.totalCost,
       });
+      if (recipe.yield_quantity && recipe.yield_quantity > 0) {
+        setYieldQuantityInput(String(recipe.yield_quantity));
+      } else if (recipe.yield) {
+        const match = recipe.yield.replace(",", ".").match(/[0-9]+(?:\.[0-9]+)?/);
+        setYieldQuantityInput(match ? match[0] : "");
+      } else {
+        setYieldQuantityInput("");
+      }
+      if (recipe.yield_unit === "ml" || recipe.yield_unit === "un" || recipe.yield_unit === "g") {
+        setYieldUnit(recipe.yield_unit);
+      } else if (recipe.yield?.toLowerCase().includes("ml")) {
+        setYieldUnit("ml");
+      } else if (recipe.yield?.toLowerCase().includes("un")) {
+        setYieldUnit("un");
+      } else {
+        setYieldUnit("g");
+      }
     } else {
       setComponents([]);
+      setYieldQuantityInput("");
+      setYieldUnit("g");
       setFormData({
         name: "",
         description: "",
@@ -220,13 +248,17 @@ export function RecipeFormDialog({
 
     setIsProcessing(true);
     try {
+      const parsedYield = parseNumericInput(yieldQuantityInput);
+      const formattedYield = parsedYield > 0 ? `${parsedYield.toString().replace(".", ",")} ${yieldUnit}` : formData.yield || "";
       const dataToUpdate: Partial<Omit<TechnicalSheet, "id" | "createdAt" | "isActive">> = {
         name: formData.name,
         description: formData.description,
         type: "base",
         components: components,
         steps: formData.steps,
-        yield: formData.yield,
+        yield: formattedYield,
+        yield_quantity: parsedYield > 0 ? parsedYield : null,
+        yield_unit: yieldUnit,
         lossFactor: formData.lossFactor,
         totalCost: totalCost,
         suggestedPrice: 0,
@@ -357,19 +389,39 @@ export function RecipeFormDialog({
                 disabled={isProcessing}
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-sheet-yield">Rendimento da Receita</Label>
+                <Label htmlFor="edit-sheet-yield">Rendimento (qtd.)</Label>
                 <Input
                   id="edit-sheet-yield"
                   name="edit-sheet-yield"
-                  value={formData.yield || ""}
-                  onChange={(e) => setFormData({ ...formData, yield: e.target.value })}
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  value={yieldQuantityInput}
+                  onChange={(e) => setYieldQuantityInput(e.target.value)}
                   disabled={isProcessing}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-loss-factor">Fator de Perda da Receita (%)</Label>
+                <Label htmlFor="edit-sheet-yield-unit">Unidade</Label>
+                <Select
+                  value={yieldUnit}
+                  onValueChange={(value: "g" | "ml" | "un") => setYieldUnit(value)}
+                  disabled={isProcessing}
+                >
+                  <SelectTrigger id="edit-sheet-yield-unit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="g">g (gramas)</SelectItem>
+                    <SelectItem value="ml">ml (mililitros)</SelectItem>
+                    <SelectItem value="un">un (unidades)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-loss-factor">Fator de Perda (%)</Label>
                 <Input
                   id="edit-loss-factor"
                   name="edit-loss-factor"
@@ -385,6 +437,21 @@ export function RecipeFormDialog({
                 <Label>Custo Total da Receita</Label>
                 <p className="font-bold text-lg">
                   {totalCost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>Custo por {yieldUnit}</Label>
+                <p className="font-bold text-lg text-primary">
+                  {(() => {
+                    const y = parseNumericInput(yieldQuantityInput);
+                    const unitCost = y > 0 ? totalCost / y : 0;
+                    return `${unitCost.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                      minimumFractionDigits: 4,
+                      maximumFractionDigits: 4,
+                    })} / ${yieldUnit}`;
+                  })()}
                 </p>
               </div>
             </div>

@@ -8,6 +8,11 @@ create table if not exists public.tenants (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   owner_user_id uuid not null references auth.users(id) on delete cascade,
+  settings jsonb not null default jsonb_build_object(
+    'operation_mode', 'beginner',
+    'auto_deduct_supplies_on_production', false,
+    'auto_recalculate_costs', true
+  ),
   "createdAt" timestamptz not null default now(),
   "updatedAt" timestamptz not null default now()
 );
@@ -95,6 +100,8 @@ create table if not exists public.technical_sheets (
   components jsonb not null default '[]'::jsonb,
   steps text not null default '',
   yield text not null default '',
+  yield_quantity numeric(12,3),
+  yield_unit text check (yield_unit is null or yield_unit in ('g', 'ml', 'un')),
   "totalCost" numeric(12,2) not null default 0,
   "suggestedPrice" numeric(12,2) not null default 0,
   "lossFactor" numeric(12,3),
@@ -143,7 +150,7 @@ create table if not exists public.orders (
 create table if not exists public.inventory_movements (
   id uuid primary key default gen_random_uuid(),
   "tenantId" uuid not null references public.tenants(id) on delete cascade,
-  item_type text not null default 'supply' check (item_type = 'supply'),
+  item_type text not null default 'supply' check (item_type in ('supply', 'product')),
   "supplyId" uuid references public.supplies(id) on delete set null,
   "productId" uuid references public.products(id) on delete set null,
   movement_type text not null check (

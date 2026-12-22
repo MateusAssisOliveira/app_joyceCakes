@@ -36,6 +36,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -75,7 +82,7 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
   const [description, setDescription] = useState("");
   const [steps, setSteps] = useState("");
   const [yieldAmount, setYieldAmount] = useState("");
-  const [yieldUnit, setYieldUnit] = useState("");
+  const [yieldUnit, setYieldUnit] = useState<"g" | "ml" | "un">("g");
   const [lossFactorInput, setLossFactorInput] = useState("");
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
 
@@ -238,7 +245,7 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
     setDescription("");
     setSteps("");
     setYieldAmount("");
-    setYieldUnit("");
+    setYieldUnit("g");
     setLossFactorInput("");
     setIsAdvancedOpen(false);
     setIsRecipeStarted(false);
@@ -278,6 +285,8 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
         components,
         steps,
         yield: formattedYield,
+        yield_quantity: parsedYieldAmount,
+        yield_unit: yieldUnit,
         lossFactor: hasLossFactor ? parsedLossFactor : undefined,
         totalCost,
         suggestedPrice: 0,
@@ -428,13 +437,20 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="yield-unit">Unidade do rendimento</Label>
-                  <Input
-                    id="yield-unit"
-                    placeholder="Ex: unidades, kg, bolo"
+                  <Select
                     value={yieldUnit}
-                    onChange={(event) => setYieldUnit(event.target.value)}
+                    onValueChange={(value: "g" | "ml" | "un") => setYieldUnit(value)}
                     disabled={isProcessing}
-                  />
+                  >
+                    <SelectTrigger id="yield-unit">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="g">g (gramas)</SelectItem>
+                      <SelectItem value="ml">ml (mililitros)</SelectItem>
+                      <SelectItem value="un">un (unidades)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </CardContent>
             </Card>

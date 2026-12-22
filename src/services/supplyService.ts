@@ -212,6 +212,21 @@ export async function updateSupply(
       sanitizedDataToUpdate.costPerUnit,
       sanitizedDataToUpdate.supplier
     );
+
+    try {
+      const { data: tenantRow } = await client
+        .from("tenants")
+        .select("settings")
+        .eq("id", currentTenantId)
+        .maybeSingle();
+      const autoRecalc =
+        (tenantRow?.settings as { auto_recalculate_costs?: boolean } | null)?.auto_recalculate_costs ?? true;
+      if (autoRecalc) {
+        await client.rpc("recalculate_tenant_costs", { p_tenant_id: currentTenantId });
+      }
+    } catch (recalcError) {
+      console.warn("Falha ao recalcular custos automaticamente:", recalcError);
+    }
   }
 
   if (financialData?.shouldRegister && financialData.amount > 0) {

@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Loader2, RefreshCw, Shield, Users } from "lucide-react";
+import {
+  Building2,
+  ChefHat,
+  Home,
+  Loader2,
+  RefreshCw,
+  Shield,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,17 +24,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useActiveTenant } from "@/hooks/use-active-tenant";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import {
   createTenant,
   getTenantMembers,
   inviteTenantMemberByUid,
   listUserTenants,
+  recalculateTenantCosts,
   switchActiveTenant,
+  updateTenantSettings,
 } from "@/services";
 import { useCurrentUser } from "@/supabase";
-import type { Tenant, TenantMember, TenantRole } from "@/types";
+import type { Tenant, TenantMember, TenantRole, TenantSettings } from "@/types";
 
 const ROLE_LABELS: Record<TenantRole, string> = {
   owner: "Proprietário",
@@ -33,9 +46,27 @@ const ROLE_LABELS: Record<TenantRole, string> = {
   staff: "Equipe",
 };
 
+const BEGINNER_PRESET: TenantSettings = {
+  operation_mode: "beginner",
+  auto_deduct_supplies_on_production: false,
+  auto_recalculate_costs: true,
+};
+
+const PROFESSIONAL_PRESET: TenantSettings = {
+  operation_mode: "professional",
+  auto_deduct_supplies_on_production: true,
+  auto_recalculate_costs: true,
+};
+
 export default function SettingsPage() {
   const { user } = useCurrentUser();
-  const { activeTenantId, tenantRole, isTenantAdmin } = useActiveTenant();
+  const {
+    activeTenantId,
+    tenantRole,
+    isTenantAdmin,
+    tenantSettings,
+    refreshTenantSettings,
+  } = useActiveTenant();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -45,10 +76,17 @@ export default function SettingsPage() {
   const [isLoadingMembers, setIsLoadingMembers] = useState(false);
   const [isCreatingTenant, setIsCreatingTenant] = useState(false);
   const [isInviting, setIsInviting] = useState(false);
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
 
+  const [draftSettings, setDraftSettings] = useState<TenantSettings>(tenantSettings);
   const [newTenantName, setNewTenantName] = useState("");
   const [inviteUserId, setInviteUserId] = useState("");
   const [inviteRole, setInviteRole] = useState<TenantRole>("staff");
+
+  useEffect(() => {
+    setDraftSettings(tenantSettings);
+  }, [tenantSettings]);
 
   const reloadTenants = useCallback(async () => {
     if (!user) return;
@@ -95,6 +133,50 @@ export default function SettingsPage() {
 
     run();
   }, [activeTenantId, toast]);
+
+  const handleSaveSettings = async () => {
+    if (!activeTenantId || !isTenantAdmin) return;
+    setIsSavingSettings(true);
+    try {
+      await updateTenantSettings(activeTenantId, draftSettings);
+      await refreshTenantSettings();
+      toast({
+        title: "Preferências salvas",
+        description:
+          draftSettings.operation_mode === "professional"
+            ? "Modo Profissional ativo. Baixa automática de insumos configurada."
+            : "Modo Iniciante ativo. Operação simplificada para o dia a dia.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Erro ao salvar preferências",
+        description: error.message,
+      });
+    } finally {
+      setIsSavingSettings(false);
+    }
+  };
+
+  const handleRecalculateCosts = async () => {
+    if (!activeTenantId) return;
+    setIsRecalculating(true);
+    try {
+      const result = await recalculateTenantCosts(activeTenantId);
+      toast({
+        title: "Custos atualizados",
+        description: `${result.sheets_updated} receita(s) e ${result.products_updated} produto(s) recalculados.`,
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Erro ao recalcular custos",
+        description: error.message,
+      });
+    } finally {
+      setIsRecalculating(false);
+    }
+  };
 
   const handleCreateTenant = async () => {
     if (!user) return;
@@ -184,10 +266,10 @@ export default function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5" /> Empresa Ativa
+                <SlidersHorizontal className="h-5 w-5" /> Perfil e Operação da Confeitaria
               </CardTitle>
               <CardDescription>
-                Alterne entre as confeitarias ou unidades às quais você tem acesso.
+                Escolha o nível de controle que faz sentido para sua rotina hoje. Você pode mudar a qualquer momento.
               </CardDescription>
             </div>
             {tenantRole && (
@@ -197,6 +279,143 @@ export default function SettingsPage() {
               </Badge>
             )}
           </div>
+        </CardHeader>
+        <CardContent className="grid gap-5">
+          <div className="grid gap-3 md:grid-cols-2">
+            <button
+              type="button"
+              disabled={!isTenantAdmin}
+              onClick={() => setDraftSettings(BEGINNER_PRESET)}
+              className={cn(
+                "rounded-xl border p-4 text-left transition-colors",
+                draftSettings.operation_mode === "beginner"
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/30"
+                  : "hover:bg-muted/40",
+                !isTenantAdmin && "cursor-not-allowed opacity-70"
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-semibold">
+                  <Home className="h-4 w-4 text-primary" />
+                  Modo Iniciante
+                </span>
+                {draftSettings.operation_mode === "beginner" && <Badge>Selecionado</Badge>}
+              </div>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Ideal para confeiteiras em casa / sob encomenda. Sem baixa automática complexa de ingredientes na produção.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={!isTenantAdmin}
+              onClick={() => setDraftSettings(PROFESSIONAL_PRESET)}
+              className={cn(
+                "rounded-xl border p-4 text-left transition-colors",
+                draftSettings.operation_mode === "professional"
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/30"
+                  : "hover:bg-muted/40",
+                !isTenantAdmin && "cursor-not-allowed opacity-70"
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-semibold">
+                  <ChefHat className="h-4 w-4 text-primary" />
+                  Modo Profissional
+                </span>
+                {draftSettings.operation_mode === "professional" && <Badge>Selecionado</Badge>}
+              </div>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Ideal para produção recorrente e equipe. Ativa baixa automática de ingredientes e embalagens ao registrar produção.
+              </p>
+            </button>
+          </div>
+
+          <div className="grid gap-3">
+            <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="auto-deduct-toggle" className="font-medium">
+                  Baixar ingredientes e embalagens automaticamente ao registrar produção
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Quando ativado, o botão &ldquo;Registrar Produção&rdquo; já vem marcado para descontar os insumos da ficha técnica.
+                </p>
+              </div>
+              <Switch
+                id="auto-deduct-toggle"
+                checked={draftSettings.auto_deduct_supplies_on_production}
+                disabled={!isTenantAdmin}
+                onCheckedChange={(checked) =>
+                  setDraftSettings((prev) => ({
+                    ...prev,
+                    operation_mode: checked ? "professional" : "beginner",
+                    auto_deduct_supplies_on_production: checked,
+                  }))
+                }
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+              <div>
+                <Label htmlFor="auto-recalc-toggle" className="font-medium">
+                  Recalcular custo de receitas e produtos quando um insumo mudar de preço
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Mantém sempre seu custo técnico atualizado (o preço de venda final nunca é alterado sozinho).
+                </p>
+              </div>
+              <Switch
+                id="auto-recalc-toggle"
+                checked={draftSettings.auto_recalculate_costs}
+                disabled={!isTenantAdmin}
+                onCheckedChange={(checked) =>
+                  setDraftSettings((prev) => ({
+                    ...prev,
+                    auto_recalculate_costs: checked,
+                  }))
+                }
+              />
+            </div>
+          </div>
+
+          {!isTenantAdmin && (
+            <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
+              Apenas proprietários e administradores podem alterar as preferências da empresa.
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={handleSaveSettings}
+              disabled={!activeTenantId || !isTenantAdmin || isSavingSettings}
+            >
+              {isSavingSettings && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Salvar preferências
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleRecalculateCosts}
+              disabled={!activeTenantId || isRecalculating}
+            >
+              {isRecalculating ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="mr-2 h-4 w-4" />
+              )}
+              Recalcular custos agora
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Building2 className="h-5 w-5" /> Empresa Ativa
+          </CardTitle>
+          <CardDescription>
+            Alterne entre as confeitarias ou unidades às quais você tem acesso.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {isLoadingTenants ? (
