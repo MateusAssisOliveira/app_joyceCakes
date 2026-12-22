@@ -215,7 +215,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full min-w-0 flex-col gap-6">
       <Card className="overflow-hidden">
         <CardHeader className="pb-4">
           <CardTitle className="font-headline text-2xl sm:text-3xl font-semibold tracking-tight">
@@ -311,8 +311,8 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="surface-card flex flex-col">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Card className="surface-card flex min-w-0 flex-col">
           <CardHeader className="flex flex-row items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">
@@ -359,7 +359,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="surface-card flex flex-col">
+        <Card className="surface-card flex min-w-0 flex-col">
           <CardHeader className="flex flex-row items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">

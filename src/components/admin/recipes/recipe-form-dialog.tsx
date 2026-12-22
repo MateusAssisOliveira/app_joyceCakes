@@ -347,7 +347,7 @@ export function RecipeFormDialog({
                       components.map((item) => (
                         <TableRow key={item.componentId}>
                           <TableCell className="font-medium">{item.componentName}</TableCell>
-                          <TableCell className="w-[160px]">
+                          <TableCell className="w-28 sm:w-[160px]">
                             <Input
                               type="number"
                               min="0"
@@ -450,7 +450,7 @@ export function RecipeFormDialog({
                 />
               </div>
             </div>
-            <div className="grid sm:grid-cols-3 gap-4 border-t pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
               <div className="flex flex-col gap-2">
                 <Label>Custo Total da Receita</Label>
                 <p className="font-bold text-lg">

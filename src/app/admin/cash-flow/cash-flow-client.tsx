@@ -115,7 +115,7 @@ export function CashFlowClient() {
 
   return (
     <Tabs defaultValue="cash-register" className="w-full flex flex-col gap-4 sm:gap-6">
-      <TabsList className="grid w-full max-w-md grid-cols-2">
+      <TabsList className="grid w-full sm:max-w-md grid-cols-2">
         <TabsTrigger value="cash-register" className="flex items-center gap-2">
           <span>Caixa do Dia</span>
           {!isRegisterLoading && (

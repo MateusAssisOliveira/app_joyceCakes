@@ -408,6 +408,7 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -425,7 +426,7 @@ export default function SettingsPage() {
           ) : (
             <>
               <Select value={activeTenantId || undefined} onValueChange={handleSwitchTenant}>
-                <SelectTrigger className="sm:max-w-md">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecione uma empresa" />
                 </SelectTrigger>
                 <SelectContent>
@@ -461,7 +462,7 @@ export default function SettingsPage() {
             Cadastre uma nova confeitaria ou filial e torne-a ativa.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:max-w-md">
+        <CardContent className="grid gap-3">
           <Label htmlFor="new-tenant-name">Nome da empresa</Label>
           <Input
             id="new-tenant-name"
@@ -475,6 +476,7 @@ export default function SettingsPage() {
           </Button>
         </CardContent>
       </Card>
+      </div>
 
       <Card>
         <CardHeader>

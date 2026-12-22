@@ -342,14 +342,14 @@ export function InventoryClient() {
           </div>
           <div className="mt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "all" | "ingredient" | "packaging")} className="w-full sm:w-auto">
-              <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:flex">
-                <TabsTrigger value="all">Todos</TabsTrigger>
-                <TabsTrigger value="ingredient">Ingredientes</TabsTrigger>
-                <TabsTrigger value="packaging">Embalagens</TabsTrigger>
+              <TabsList className="flex w-full overflow-x-auto sm:w-auto sm:inline-flex justify-start">
+                <TabsTrigger value="all" className="shrink-0 whitespace-nowrap">Todos</TabsTrigger>
+                <TabsTrigger value="ingredient" className="shrink-0 whitespace-nowrap">Ingredientes</TabsTrigger>
+                <TabsTrigger value="packaging" className="shrink-0 whitespace-nowrap">Embalagens</TabsTrigger>
               </TabsList>
             </Tabs>
             <div className="flex-1 flex w-full sm:justify-end gap-2 flex-col sm:flex-row">
-              <div className="relative w-full sm:w-auto sm:min-w-64">
+              <div className="relative w-full sm:flex-1 sm:max-w-sm">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="inventory-search"
@@ -378,10 +378,10 @@ export function InventoryClient() {
             onValueChange={(v) => setInventorySection(v as "items" | "movements" | "report")}
             className="flex flex-col flex-1 min-h-0 gap-4"
           >
-            <TabsList className="w-full sm:w-auto shrink-0 grid grid-cols-3 sm:inline-flex">
-              <TabsTrigger value="items">Lista</TabsTrigger>
-              <TabsTrigger value="movements">Movimentações</TabsTrigger>
-              <TabsTrigger value="report">Relatório</TabsTrigger>
+            <TabsList className="flex w-full overflow-x-auto sm:w-auto sm:inline-flex justify-start shrink-0">
+              <TabsTrigger value="items" className="shrink-0 whitespace-nowrap">Lista</TabsTrigger>
+              <TabsTrigger value="movements" className="shrink-0 whitespace-nowrap">Movimentações</TabsTrigger>
+              <TabsTrigger value="report" className="shrink-0 whitespace-nowrap">Relatório</TabsTrigger>
             </TabsList>
             <TabsContent value="items" className="flex flex-col flex-1 min-h-0 mt-0 data-[state=inactive]:hidden">
               <Alert className="mb-4 shrink-0 py-3">

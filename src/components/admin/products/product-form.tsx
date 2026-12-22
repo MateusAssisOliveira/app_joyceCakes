@@ -584,7 +584,7 @@ export function ProductForm({ product, supplies, sheets, onSaveSuccess }: Produc
                                     <p className="font-medium text-sm">{item.componentName}</p>
                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeItem(item.componentId)}><Trash2 className="h-4 w-4 text-destructive"/></Button>
                                   </div>
-                                  <div className="mt-2 grid grid-cols-3 gap-2 items-end">
+                                  <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
                                     <Input type="number" className="h-8" value={item.quantity} onChange={(e) => updateComponentQuantity(item.componentId, parseFloat(e.target.value) || 0)} min="0" />
                                     <span className="text-xs text-muted-foreground">{item.unit}</span>
                                     <span className="text-right text-sm">{getCost(item).toLocaleString("pt-BR", { style: "currency", currency: "BRL"})}</span>

@@ -149,10 +149,10 @@ export function ProductsClient() {
   return (
     <div className="w-full h-full flex flex-col gap-4">
       <Tabs defaultValue="catalog" className="w-full flex-1 flex flex-col min-h-0 gap-4">
-        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex self-start">
-          <TabsTrigger value="catalog">Catálogo</TabsTrigger>
-          <TabsTrigger value="margins">Análise de Margens</TabsTrigger>
-          <TabsTrigger value="simulator">Simulador de Preço</TabsTrigger>
+        <TabsList className="flex w-full overflow-x-auto sm:w-auto sm:inline-flex justify-start self-start">
+          <TabsTrigger value="catalog" className="shrink-0 whitespace-nowrap">Catálogo</TabsTrigger>
+          <TabsTrigger value="margins" className="shrink-0 whitespace-nowrap">Análise de Margens</TabsTrigger>
+          <TabsTrigger value="simulator" className="shrink-0 whitespace-nowrap">Simulador de Preço</TabsTrigger>
         </TabsList>
 
         <TabsContent value="catalog" className="mt-0 flex-1 flex flex-col min-h-0 data-[state=inactive]:hidden">
@@ -343,7 +343,7 @@ export function ProductsClient() {
       </Tabs>
       
       <Dialog open={isFormDialogOpen} onOpenChange={setIsFormDialogOpen}>
-        <DialogContent className="w-[90vw] max-w-[90vw] h-[90vh] flex flex-col p-0 gap-0">
+        <DialogContent className="w-[95vw] sm:w-[92vw] max-w-6xl h-[92dvh] flex flex-col p-0 gap-0">
           <DialogHeader className="p-6 pb-4">
             <DialogTitle>{productToEdit ? 'Editar Produto' : 'Adicionar Novo Produto (Montagem)'}</DialogTitle>
           </DialogHeader>

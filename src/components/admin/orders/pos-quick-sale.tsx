@@ -529,7 +529,7 @@ export function PosQuickSale({
         </div>
 
         {/* Carrinho Fixo no Desktop */}
-        <Card className="hidden lg:block lg:w-[360px] lg:shrink-0 lg:sticky lg:top-24">
+        <Card className="hidden lg:block lg:w-[320px] xl:w-[380px] lg:shrink-0 lg:sticky lg:top-24">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">

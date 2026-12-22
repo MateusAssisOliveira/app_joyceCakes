@@ -376,7 +376,7 @@ export function RecipeForm({ supplies, savedSheets, onSaveSuccess }: RecipeFormP
                         components.map((item) => (
                           <TableRow key={item.componentId}>
                             <TableCell className="font-medium">{item.componentName}</TableCell>
-                            <TableCell className="w-[160px]">
+                            <TableCell className="w-28 sm:w-[160px]">
                               <Input
                                 type="number"
                                 min="0"

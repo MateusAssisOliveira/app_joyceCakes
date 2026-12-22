@@ -147,11 +147,11 @@ export default function AdminPanel({
                 </Avatar>
               </div>
             </header>
-            <main className="flex flex-1 flex-col page-reveal">
-              <div className="mx-auto flex w-full max-w-[1400px] min-w-0 flex-1 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-6 md:p-8 md:pb-8">
+            <div className="flex min-w-0 w-full flex-1 flex-col page-reveal">
+              <div className="flex w-full min-w-0 flex-1 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-5 md:p-6 md:pb-8 lg:p-8">
                 <Suspense fallback={<Loading />}>{children}</Suspense>
               </div>
-            </main>
+            </div>
             <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 pb-safe backdrop-blur-md md:hidden">
               <div className="grid grid-cols-5 gap-0.5 px-1.5 py-1.5">
                 {mobileNav.map((item) => {

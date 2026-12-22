@@ -444,7 +444,7 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
         onValueChange={(value) => setActiveTab(value as "orders" | "pos")}
         className="w-full flex-1 flex flex-col gap-4"
       >
-        <TabsList className="grid w-full max-w-md grid-cols-2 h-11">
+        <TabsList className="grid w-full sm:max-w-md grid-cols-2 h-11">
           <TabsTrigger value="orders" className="gap-1.5 text-xs sm:text-sm">
             <ClipboardList className="h-4 w-4 shrink-0" />
             <span className="truncate">Pedidos & Encomendas</span>
@@ -477,7 +477,7 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
           </div>
 
           <div className="flex flex-col gap-3">
-            <div className="relative max-w-sm">
+            <div className="relative w-full sm:max-w-sm">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar por cliente ou nº do pedido..."
@@ -682,7 +682,7 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
                       <TableCell>
                         <div className="flex justify-center">
                           {isCanceled ? (
-                            <Badge variant="destructive" className="w-44 justify-center py-1.5">
+                            <Badge variant="destructive" className="w-full max-w-[180px] justify-center py-1.5">
                               Cancelado
                             </Badge>
                           ) : (
@@ -691,7 +691,7 @@ export function PointOfSaleClient({ products }: PointOfSaleClientProps) {
                               value={order.status}
                               onValueChange={(value: OrderStatus) => handleStatusChange(order, value)}
                             >
-                              <SelectTrigger id={`status-trigger-${order.id}`} className="w-44 h-9">
+                              <SelectTrigger id={`status-trigger-${order.id}`} className="w-full max-w-[180px] h-9">
                                 <Badge
                                   variant={getStatusVariant(order.status)}
                                   className={cn(

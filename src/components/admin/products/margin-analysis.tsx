@@ -157,7 +157,7 @@ export function MarginAnalysis({ products }: MarginAnalysisProps) {
   return (
     <div className="space-y-6">
       {/* Alertas e Estatísticas */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium">Margem Média</CardTitle>
@@ -244,7 +244,7 @@ export function MarginAnalysis({ products }: MarginAnalysisProps) {
                   color: "hsl(var(--chart-1))",
                 },
               }}
-              className="h-[300px]"
+              className="h-[260px] sm:h-[300px] w-full aspect-auto"
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
@@ -272,7 +272,7 @@ export function MarginAnalysis({ products }: MarginAnalysisProps) {
       {/* Filtro e Tabela Detalhada */}
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-start">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle>Análise Detalhada de Margens</CardTitle>
               <CardDescription>
@@ -280,7 +280,7 @@ export function MarginAnalysis({ products }: MarginAnalysisProps) {
               </CardDescription>
             </div>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-full sm:w-[200px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
